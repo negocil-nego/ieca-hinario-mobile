@@ -16,4 +16,8 @@ class HymnScreenViewmodel {
   Future<Result<void>> updateLastAccessed(int id) async {
     return await _numberService.updateLastAccessed(id);
   }
+
+  Future<Result<HymnsNumber?>> findByNumberAndSection(int num, Section section) async {
+    return await _numberService.findByNumberAndSection(num, section);
+  }
 }

@@ -188,6 +188,26 @@ class HymnNumberSqliteRepo implements IHymnNumberRepo {
   }
 
   @override
+  Future<Result<HymnsNumber?>> findByNumberAndSection(int num, Section section) async {
+    try {
+      final db = await openAppDatabase();
+      final rows = await db.rawQuery('''
+        SELECT hn.*, hg.id as g_id, hg.name as g_name, hg.beginning as g_beginning, hg.finished as g_finished
+        FROM tb_hymns_number hn
+        INNER JOIN tb_hymns_group hg ON hn.hymns_group_id = hg.id
+        WHERE hg.section_id = ? AND hn.num = ?
+        ORDER BY CASE WHEN hn.type = ? THEN 0 ELSE 1 END
+        LIMIT 1
+      ''', [section.id, num, HymnNumberType.NORMAL]);
+      if (rows.isEmpty) return Result.ok(null);
+      final group = _mapGroup(rows.first, section);
+      return Result.ok(HymnNumberMapper.toMapper(rows.first, group));
+    } catch (e) {
+      return Result.error(Exception(e.toString()));
+    }
+  }
+
+  @override
   Future<Result<void>> updateLastAccessed(int id) async {
     try {
       final db = await openAppDatabase();

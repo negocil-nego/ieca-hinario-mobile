@@ -4,10 +4,20 @@ import 'package:mobile/_import.dart';
 class SearchInput extends StatefulWidget {
   final TextEditingController? controller;
   final ValueChanged<String>? onChanged;
+  final ValueChanged<String>? onSubmitted;
+  final TextInputAction? textInputAction;
   final Function()? onReset;
   final String? hintText;
 
-  const SearchInput({super.key, this.onReset, this.controller, this.onChanged, this.hintText});
+  const SearchInput({
+    super.key,
+    this.onReset,
+    this.controller,
+    this.onChanged,
+    this.onSubmitted,
+    this.textInputAction,
+    this.hintText,
+  });
 
   @override
   State<SearchInput> createState() => _SearchInputState();
@@ -46,6 +56,8 @@ class _SearchInputState extends State<SearchInput> {
       child: TextField(
         controller: widget.controller,
         onChanged: widget.onChanged,
+        onSubmitted: widget.onSubmitted,
+        textInputAction: widget.textInputAction,
         decoration: InputDecoration(
           hintText: widget.hintText ?? 'Procurar...',
           hintStyle: TextStyle(color: Colors.grey.shade400, fontSize: 14),

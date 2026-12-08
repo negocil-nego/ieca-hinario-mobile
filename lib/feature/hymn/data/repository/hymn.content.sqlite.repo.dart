@@ -29,6 +29,8 @@ class HymnContentSqliteRepo implements IHymnContentRepo {
   ) async {
     try {
       final db = await openAppDatabase();
+      final trimmed = search.trim();
+      final likePattern = '%$trimmed%';
 
       final rows = await db.rawQuery(
         '''
@@ -39,11 +41,19 @@ class HymnContentSqliteRepo implements IHymnContentRepo {
       FROM tb_hymns_content c
       INNER JOIN tb_hymns_number n ON c.hymns_number_id = n.id
       INNER JOIN tb_hymns_group g ON n.hymns_group_id = g.id
-      WHERE c.content LIKE ? AND g.section_id = ?
+      WHERE g.section_id = ?
+        AND (c.content LIKE ? OR CAST(n.num AS TEXT) LIKE ? OR n.label LIKE ?)
       GROUP BY c.hymns_number_id
-      ORDER BY c.position ASC
+      ORDER BY
+        CASE
+          WHEN CAST(n.num AS TEXT) = ? THEN 0
+          WHEN CAST(n.num AS TEXT) LIKE ? THEN 1
+          ELSE 2
+        END,
+        n.num ASC,
+        c.position ASC
     ''',
-        ['%$search%', section.id],
+        [section.id, likePattern, likePattern, likePattern, trimmed, likePattern],
       );
 
       final results = rows.map((row) {

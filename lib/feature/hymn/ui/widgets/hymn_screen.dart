@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile/_import.dart';
+import 'package:provider/provider.dart';
 
 class HymnScreen extends StatefulWidget {
   const HymnScreen({super.key});
@@ -10,6 +11,7 @@ class HymnScreen extends StatefulWidget {
 class _HymnScreenState extends State<HymnScreen> {
   final TextEditingController _search = TextEditingController();
   final ValueNotifier<String?> _query = ValueNotifier(null);
+  final HymnScreenViewmodel _viewModel = HymnScreenViewmodel();
 
   void _onSearchReset() {
     _search.clear();
@@ -18,6 +20,39 @@ class _HymnScreenState extends State<HymnScreen> {
 
   void _onSearchChanged(String value) {
     _query.value = value.isEmpty ? null : value;
+  }
+
+  Future<void> _onSearchSubmitted(String value) async {
+    final trimmed = value.trim();
+    if (!RegExp(r'^\d+$').hasMatch(trimmed)) return;
+
+    final number = int.tryParse(trimmed);
+    if (number == null) return;
+
+    final section = context.read<SectionProvider>().section;
+    final result = await _viewModel.findByNumberAndSection(number, section);
+
+    if (!mounted) return;
+
+    result.when(
+      ok: (hymnNumber) {
+        if (hymnNumber == null) return;
+        _viewModel.updateLastAccessed(hymnNumber.id);
+        showModalBottomSheet(
+          context: context,
+          isScrollControlled: true,
+          useSafeArea: true,
+          constraints: BoxConstraints(
+            maxWidth: double.infinity,
+            maxHeight: MediaQuery.of(context).size.height,
+          ),
+          builder: (context) => HymnContentBottomSheet(
+            hymnNumber: hymnNumber,
+          ),
+        );
+      },
+      error: (_) {},
+    );
   }
 
   @override
@@ -37,6 +72,8 @@ class _HymnScreenState extends State<HymnScreen> {
             controller: _search,
             onReset: _onSearchReset,
             onChanged: _onSearchChanged,
+            onSubmitted: _onSearchSubmitted,
+            textInputAction: TextInputAction.search,
           ),
           ValueListenableBuilder<String?>(
             valueListenable: _query,
