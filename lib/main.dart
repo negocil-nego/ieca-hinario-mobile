@@ -1,14 +1,23 @@
+import 'package:flutter_native_splash/flutter_native_splash.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile/_import.dart';
 import 'package:provider/provider.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
-void main() {
-  WidgetsFlutterBinding.ensureInitialized();
+Future<void> main() async {
+  final binding = WidgetsFlutterBinding.ensureInitialized();
+  // Mantém o splash nativo até a splash animada ter as imagens prontas.
+  FlutterNativeSplash.preserve(widgetsBinding: binding);
+
+  if (AppEnv.hasSupabaseCredentials) {
+    await Supabase.initialize(url: AppEnv.supabaseUrl, publishableKey: AppEnv.supabaseKey);
+  }
+
   runApp(
     MultiProvider(
       providers: [
-        ChangeNotifierProvider(create: (context) => NavTabProvider()),
-        ChangeNotifierProvider(create: (context) => SectionProvider()),
+        ChangeNotifierProvider(create: (_) => NavTabProvider()),
+        ChangeNotifierProvider(create: (_) => SectionProvider()),
       ],
       child: const IecaHinarioApp(),
     ),
@@ -21,12 +30,10 @@ class IecaHinarioApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp.router(
+      title: 'Hinário IECA',
       routerConfig: router,
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        useMaterial3: true,
-        fontFamily: 'Comfortaa',
-      ),
+      theme: AppTheme.light,
     );
   }
 }

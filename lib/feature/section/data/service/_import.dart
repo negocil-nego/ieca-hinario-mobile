@@ -1,2 +1,2 @@
-export 'section.service.dart';
 export 'section.provider.dart';
+export 'section.service.dart';

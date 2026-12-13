@@ -1,18 +1,13 @@
-import 'package:mobile/_import.dart';
-
 final class StringUtil {
-  static String short(String content) {
-    return content.length <= AppVariable.len ? content : '${content.substring(0, AppVariable.len)} ...';
-  }
+  StringUtil._();
 
-  static String replaceContent(String content) {
-    return content.replaceAll('\\n', '\n');
-  }
+  /// O conteúdo guarda quebras de linha como o texto literal `\n`.
+  static String replaceContent(String content) => content.replaceAll('\\n', '\n');
 
-  static String getPersonLabel(String person) {
-    if(person == "DIRECTOR") return "Direção";
-    if(person == "CONGREGATION") return "Congregação";
-    if(person == "DIRECTOR_CONGREGATION") return "Direção e congregação";
-    return "";
-  }
+  static String getPersonLabel(String person) => switch (person) {
+        'DIRECTOR' => 'Direção',
+        'CONGREGATION' => 'Congregação',
+        'DIRECTOR_CONGREGATION' => 'Direção e congregação',
+        _ => '',
+      };
 }

@@ -1,16 +1,19 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile/_import.dart';
 
+/// FutureBuilder para listas com estados de carregamento, vazio e erro.
 class SectionFutureBuilder<T> extends StatelessWidget {
   final Future<Result<List<T>>>? future;
   final Object? keyValue;
   final Widget Function(BuildContext, List<T>) builder;
+  final Widget? empty;
 
   const SectionFutureBuilder({
     super.key,
     required this.future,
     this.keyValue,
     required this.builder,
+    this.empty,
   });
 
   @override
@@ -20,80 +23,57 @@ class SectionFutureBuilder<T> extends StatelessWidget {
       future: future,
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
-          return const SizedBox(
-            height: 100,
-            child: Center(child: CircularProgressIndicator()),
-          );
+          return const SizedBox(height: 120, child: Center(child: CircularProgressIndicator()));
         }
-
         final result = snapshot.data;
-        if (result == null) {
-          return const NoResultsView();
-        }
-
+        if (result == null) return empty ?? const EmptyState();
         return result.when(
-          ok: (data) {
-            if (data.isEmpty) {
-              return const NoResultsView();
-            }
-            return builder(context, data);
-          },
-          error: (error) {
-            return SizedBox(
-              height: 100,
-              child: Center(child: Text('Erro: $error')),
-            );
-          },
+          ok: (data) => data.isEmpty ? (empty ?? const EmptyState()) : builder(context, data),
+          error: (error) => EmptyState(
+            title: 'Não foi possível carregar',
+            message: 'Verifique a ligação e tente de novo.',
+            icon: AppIcon.error,
+          ),
         );
       },
     );
   }
 }
 
-class NoResultsView extends StatelessWidget {
-  const NoResultsView({super.key});
+/// Mensagem simples para listas vazias.
+class EmptyState extends StatelessWidget {
+  final String title;
+  final String message;
+  final IconData icon;
+
+  const EmptyState({
+    super.key,
+    this.title = 'Nada encontrado',
+    this.message = 'Tente outra pesquisa ou mude o idioma do hinário.',
+    this.icon = AppIcon.search,
+  });
 
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 32),
+      padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 40),
       child: Column(
         mainAxisSize: MainAxisSize.min,
-        mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          AppIcon.noResultsIcon(),
-          const SizedBox(height: 24),
-
-          const Text(
-            "Nenhum informação encontrado",
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 22,
-              fontWeight: FontWeight.bold,
-              color: Colors.black87,
-            ),
+          Container(
+            width: 64,
+            height: 64,
+            decoration: const BoxDecoration(color: AppColors.primarySoft, shape: BoxShape.circle),
+            child: Icon(icon, color: AppColors.primary, size: 28),
           ),
-          const SizedBox(height: 12),
-
-          const Text(
-            "Não encontramos resultados para sua busca. Tente verificar a seção do hinário que esta activo.",
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 16,
-              color: Colors.black54,
-            ),
-          ),
-          const SizedBox(height: 32),
-
-          OutlinedButton(
-            onPressed: () {},
-            style: OutlinedButton.styleFrom(
-              foregroundColor: const Color(0xFFE91E63),
-              side: const BorderSide(color: Color(0xFFE91E63)),
-              padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 12),
-            ),
-            child: const Text("Tentar novamente"),
-          ),
+          const SizedBox(height: 16),
+          Text(title,
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: AppColors.ink)),
+          const SizedBox(height: 6),
+          Text(message,
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontSize: 14, height: 1.5, color: AppColors.inkMuted)),
         ],
       ),
     );

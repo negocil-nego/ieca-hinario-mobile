@@ -18,4 +18,14 @@ class LitanyTitle {
     this.isFavorite = false,
     this.accessCount = 0,
   });
+
+  LitanyTitle withState(UserItemState state) => LitanyTitle(
+        id: id,
+        name: name,
+        position: position,
+        section: section,
+        lastAccessedAt: state.lastAccessedAt,
+        isFavorite: state.isFavorite,
+        accessCount: state.accessCount,
+      );
 }

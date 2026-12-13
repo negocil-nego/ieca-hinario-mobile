@@ -1,19 +1,15 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:mobile/_import.dart';
 
+/// Tamanho de letra ajustável nos ecrãs de leitura.
 mixin FontSizeAdjustment<T extends StatefulWidget> on State<T> {
-  double _fontSize = 16.0;
+  static const double min = 14;
+  static const double max = 28;
+
+  double _fontSize = 18;
 
   double get currentFontSize => _fontSize;
 
   void adjustFontSize(double delta) {
-    setState(() {
-      _fontSize = (_fontSize + delta).clamp(12.0, 24.0);
-    });
+    setState(() => _fontSize = (_fontSize + delta).clamp(min, max));
   }
-
-  List<Widget> get fontActions => [
-    ActionButton(text: "A-", onPressed: () => adjustFontSize(-2)),
-    ActionButton(text: "A+", onPressed: () => adjustFontSize(2)),
-  ];
 }

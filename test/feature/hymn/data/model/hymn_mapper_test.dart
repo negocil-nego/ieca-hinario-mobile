@@ -54,9 +54,9 @@ void main() {
       expect(result.code, '001');
       expect(result.label, 'Hino 1');
       expect(result.hymnsGroup, same(group));
-      expect(result.lastAccessedAt, DateTime.fromMillisecondsSinceEpoch(1000));
-      expect(result.isFavorite, isTrue);
-      expect(result.accessCount, 5);
+      expect(result.lastAccessedAt, isNull);
+      expect(result.isFavorite, isFalse);
+      expect(result.accessCount, 0);
     });
 
     test('toMapper handles null last_accessed_at', () {
@@ -104,7 +104,7 @@ void main() {
 
       final result = HymnNumberMapper.toMapper(row, group);
 
-      expect(result.isFavorite, isTrue);
+      expect(result.isFavorite, isFalse);
     });
 
     test('toMapper handles access_count = 0', () {
@@ -127,7 +127,7 @@ void main() {
       expect(result.num, 0);
       expect(result.code, '');
       expect(result.label, '');
-      expect(result.type, HymnNumberType.NORMAL);
+      expect(result.type, HymnNumberType.normal);
       expect(result.lastAccessedAt, isNull);
       expect(result.isFavorite, isFalse);
       expect(result.accessCount, 0);

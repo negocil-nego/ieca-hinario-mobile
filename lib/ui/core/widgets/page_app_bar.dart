@@ -1,52 +1,52 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile/_import.dart';
 
+/// Barra do topo: logo, título, idioma e menu.
 class PageAppBar extends StatelessWidget implements PreferredSizeWidget {
   final String title;
-  final String subtitle;
-  final Widget? leading;
+  final String? subtitle;
 
-  const PageAppBar({
-    super.key,
-    required this.title,
-    required this.subtitle,
-    this.leading,
-  });
+  const PageAppBar({super.key, required this.title, this.subtitle});
 
   @override
-  Size get preferredSize => const Size.fromHeight(kToolbarHeight);
+  Size get preferredSize => const Size.fromHeight(68);
 
   @override
   Widget build(BuildContext context) {
     return AppBar(
-      backgroundColor: Colors.white,
-      leadingWidth: 30,
-      leading: Padding(
-        padding: const EdgeInsets.only(left: 5),
-        child: Image.asset(AppAsset.logo),
-      ),
-      title: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      toolbarHeight: 68,
+      titleSpacing: 20,
+      automaticallyImplyLeading: false,
+      title: Row(
         children: [
-          Text(
-            title,
-            style: TextStyle(
-              color: Colors.black,
-              fontSize: 14,
-              fontWeight: FontWeight.bold,
+          Image.asset(AppAsset.logo, width: 30, height: 38, fit: BoxFit.contain),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(title, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: AppColors.ink)),
+                if (subtitle != null) ...[
+                  const SizedBox(height: 3),
+                  Text(subtitle!, style: const TextStyle(fontSize: 12, color: AppColors.inkMuted, fontWeight: FontWeight.w500)),
+                ],
+              ],
             ),
           ),
-          Text(subtitle, style: TextStyle(color: Colors.grey, fontSize: 10)),
         ],
       ),
       actions: [
         const SectionSelector(),
+        const SizedBox(width: 8),
         Builder(
-          builder: (context) => IconButton(
-            icon: const Icon(AppIcon.menu),
+          builder: (context) => RoundIconButton(
+            icon: AppIcon.menu,
+            tooltip: 'Menu',
             onPressed: () => Scaffold.of(context).openDrawer(),
           ),
         ),
+        const SizedBox(width: 16),
       ],
     );
   }

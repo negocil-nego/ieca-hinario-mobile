@@ -7,7 +7,6 @@ final class AppIcon {
   // -- IconData constants (Material Icons) --
   static const close = Icons.close;
   static const error = Icons.error_outline;
-  static const swap = Icons.swap_horiz;
   static const search = Icons.search;
   static const clear = Icons.clear;
   static const menu = Icons.menu;
@@ -17,7 +16,6 @@ final class AppIcon {
   static const arrowBack = Icons.arrow_back;
   static const church = Icons.church_outlined;
   static const musicNote = Icons.music_note;
-  static const star = Icons.star;
   static const menuBook = Icons.menu_book;
   static const description = Icons.description;
   static const book = Icons.book;
@@ -28,13 +26,14 @@ final class AppIcon {
   static const chevronRight = Icons.chevron_right;
   static const share = Icons.share;
   static const copy = Icons.copy;
-  static const textDecrease = Icons.text_decrease;
-  static const textIncrease = Icons.text_increase;
   static const person = Icons.person_outline;
   static const phone = Icons.phone_outlined;
   static const email = Icons.email_outlined;
   static const place = Icons.place_outlined;
   static const report = Icons.flag_outlined;
+  static const shuffle = Icons.shuffle;
+  static const language = Icons.language;
+  static const history = Icons.history;
 
   // -- HugeIcon widget factories (for navigation tabs) --
   static HugeIcon homeIcon({double size = 16, Color? color, double strokeWidth = 1}) => HugeIcon(
@@ -70,26 +69,5 @@ final class AppIcon {
     size: size,
     strokeWidth: strokeWidth,
     color: color,
-  );
-
-  static HugeIcon heartIcon({double size = 16, Color? color, double strokeWidth = 1}) => HugeIcon(
-    icon: HugeIcons.strokeRoundedHeartAdd,
-    size: size,
-    strokeWidth: strokeWidth,
-    color: color,
-  );
-
-  static HugeIcon arrowRightIcon({double size = 16, Color? color, double strokeWidth = 1}) => HugeIcon(
-    icon: HugeIcons.strokeRoundedArrowRight01,
-    size: size,
-    strokeWidth: strokeWidth,
-    color: color,
-  );
-
-  static HugeIcon noResultsIcon({double size = 90, Color? color}) => HugeIcon(
-    icon: HugeIcons.strokeRoundedSearchRemove,
-    size: size,
-    strokeWidth: 1,
-    color: color ?? const Color(0xFFE91E63),
   );
 }

@@ -4,52 +4,26 @@ import 'package:provider/provider.dart';
 
 class HymnScreen extends StatefulWidget {
   const HymnScreen({super.key});
+
   @override
   State<HymnScreen> createState() => _HymnScreenState();
 }
 
 class _HymnScreenState extends State<HymnScreen> {
-  final TextEditingController _search = TextEditingController();
-  final ValueNotifier<String?> _query = ValueNotifier(null);
-  final HymnScreenViewmodel _viewModel = HymnScreenViewmodel();
+  final _search = TextEditingController();
+  final _query = ValueNotifier<String?>(null);
+  final _numbers = HymnNumberService();
 
-  void _onSearchReset() {
-    _search.clear();
-    _query.value = null;
-  }
-
-  void _onSearchChanged(String value) {
-    _query.value = value.isEmpty ? null : value;
-  }
-
-  Future<void> _onSearchSubmitted(String value) async {
-    final trimmed = value.trim();
-    if (!RegExp(r'^\d+$').hasMatch(trimmed)) return;
-
-    final number = int.tryParse(trimmed);
+  /// Ao confirmar um número, abre logo esse hino.
+  Future<void> _onSubmitted(String value) async {
+    final number = int.tryParse(value.trim());
     if (number == null) return;
-
     final section = context.read<SectionProvider>().section;
-    final result = await _viewModel.findByNumberAndSection(number, section);
-
+    final result = await _numbers.findByNumberAndSection(number, section);
     if (!mounted) return;
-
     result.when(
-      ok: (hymnNumber) {
-        if (hymnNumber == null) return;
-        _viewModel.updateLastAccessed(hymnNumber.id);
-        showModalBottomSheet(
-          context: context,
-          isScrollControlled: true,
-          useSafeArea: true,
-          constraints: BoxConstraints(
-            maxWidth: double.infinity,
-            maxHeight: MediaQuery.of(context).size.height,
-          ),
-          builder: (context) => HymnContentBottomSheet(
-            hymnNumber: hymnNumber,
-          ),
-        );
+      ok: (hymn) {
+        if (hymn != null) openHymnReader(context, hymn);
       },
       error: (_) {},
     );
@@ -65,32 +39,32 @@ class _HymnScreenState extends State<HymnScreen> {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 15),
+      padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
       child: Column(
         children: [
           SearchInput(
             controller: _search,
-            onReset: _onSearchReset,
-            onChanged: _onSearchChanged,
-            onSubmitted: _onSearchSubmitted,
+            hintText: 'Número ou título do hino',
             textInputAction: TextInputAction.search,
-          ),
-          ValueListenableBuilder<String?>(
-            valueListenable: _query,
-            builder: (context, query, child) {
-              if (query != null) {
-                return Expanded(
-                  child: HymnSearch(query: query),
-                );
-              }
-              return const Expanded(
-                child: ContentTabScreen(
-                  normalTab: HymnTab(),
-                  additionalTab: HymnTabAdditional(),
-                  favouritesTab: HymnTabFavourite(),
-                ),
-              );
+            onReset: () {
+              _search.clear();
+              _query.value = null;
             },
+            onChanged: (v) => _query.value = v.trim().isEmpty ? null : v.trim(),
+            onSubmitted: _onSubmitted,
+          ),
+          const SizedBox(height: 14),
+          Expanded(
+            child: ValueListenableBuilder<String?>(
+              valueListenable: _query,
+              builder: (context, query, _) => query != null
+                  ? HymnSearch(query: query)
+                  : const ContentTabScreen(
+                      normalTab: HymnGroupsTab(mode: HymnGridMode.normal),
+                      additionalTab: HymnGroupsTab(mode: HymnGridMode.additional),
+                      favouritesTab: HymnGroupsTab(mode: HymnGridMode.favourites),
+                    ),
+            ),
           ),
         ],
       ),

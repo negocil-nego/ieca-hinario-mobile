@@ -2,130 +2,84 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mobile/_import.dart';
 import 'package:provider/provider.dart';
 
+/// Botão do idioma (secção) do hinário.
 class SectionSelector extends StatefulWidget {
-  final SectionViewModel? viewModel;
+  final SectionService? service;
 
-  const SectionSelector({
-    super.key,
-    this.viewModel
-  });
+  const SectionSelector({super.key, this.service});
 
   @override
   State<SectionSelector> createState() => _SectionSelectorState();
 }
 
 class _SectionSelectorState extends State<SectionSelector> {
-  late final SectionViewModel _viewModel;
-  late final Future<List<Section>> _sectionsFuture;
+  late final Future<Result<List<Section>>> _sections = (widget.service ?? SectionService()).findAll();
 
-  @override
-  void initState() {
-    super.initState();
-    _viewModel = widget.viewModel ?? SectionViewModel();
-    _sectionsFuture = _viewModel.load();
-  }
-
-  void _showSectionPicker(
-    BuildContext context,
-    List<Section> sections,
-    Section currentSection,
-  ) {
-    showDialog(
+  Future<void> _pick(List<Section> sections, Section current) async {
+    final picked = await showModalBottomSheet<Section>(
       context: context,
-      builder: (ctx) => SimpleDialog(
-        title: Row(
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text("Seção", style: TextStyle(fontWeight: FontWeight.bold)),
-                  const SizedBox(height: 4),
-                  Text(
-                    "Selecione a secção do hinário",
-                    style: TextStyle(fontSize: 13, color: Colors.grey.shade600),
-                  ),
-                ],
+      useSafeArea: true,
+      // Ajusta a altura à lista toda (o padrão corta a 9/16 do ecrã e escondia
+      // o último idioma), até 85% do ecrã; acima disso a lista faz scroll.
+      isScrollControlled: true,
+      constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.85),
+      builder: (ctx) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(8, 20, 8, 12),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Padding(
+                padding: EdgeInsets.symmetric(horizontal: 16),
+                child: Text('Idioma do hinário',
+                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.ink)),
               ),
-            ),
-            Container(
-              margin: const EdgeInsets.only(left: 8),
-              decoration: BoxDecoration(
-                color: Colors.grey.shade200,
-                shape: BoxShape.circle,
-              ),
-              child: IconButton(
-                icon: const Icon(AppIcon.close, size: 20),
-                onPressed: () => Navigator.pop(ctx),
-                padding: const EdgeInsets.all(6),
-                constraints: const BoxConstraints(),
-                color: Colors.grey.shade700,
-              ),
-            ),
-          ],
-        ),
-        children: sections.map((section) {
-          final isSelected = section.id == currentSection.id;
-          return SimpleDialogOption(
-            onPressed: () {
-              Navigator.pop(ctx);
-              this.context.read<SectionProvider>().updateDefault(section);
-            },
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  section.name,
-                  style: TextStyle(
-                    fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-                    color: isSelected
-                        ? Theme.of(context).colorScheme.primary
-                        : null,
-                  ),
+              const SizedBox(height: 8),
+              Flexible(
+                child: ListView(
+                  shrinkWrap: true,
+                  children: [
+                    for (final s in sections)
+                      ListTile(
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                        selected: s.id == current.id,
+                        selectedTileColor: AppColors.primarySoft,
+                        selectedColor: AppColors.primary,
+                        title: Text(s.name,
+                            style: TextStyle(fontWeight: s.id == current.id ? FontWeight.w700 : FontWeight.w500)),
+                        trailing: s.id == current.id ? const Icon(Icons.check, color: AppColors.primary) : null,
+                        onTap: () => Navigator.pop(ctx, s),
+                      ),
+                  ],
                 ),
-                if (isSelected)
-                  Icon(
-                    Icons.check,
-                    size: 18,
-                    color: Theme.of(context).colorScheme.primary,
-                  ),
-              ],
-            ),
-          );
-        }).toList(),
+              ),
+            ],
+          ),
+        ),
       ),
     );
+    if (picked != null && mounted) await context.read<SectionProvider>().select(picked);
   }
 
   @override
   Widget build(BuildContext context) {
-    final currentSection = context.watch<SectionProvider>().section;
-
-    return FutureBuilder<List<Section>>(
-      future: _sectionsFuture,
+    final current = context.watch<SectionProvider>().section;
+    return FutureBuilder<Result<List<Section>>>(
+      future: _sections,
       builder: (context, snapshot) {
-        if (snapshot.connectionState == ConnectionState.waiting) {
-          return const SizedBox(width: 40, child: Center(child: CircularProgressIndicator()));
-        }
-
-        if (snapshot.hasError) {
-          return const SizedBox(width: 40, child: Icon(AppIcon.error, color: Colors.grey));
-        }
-
-        final sections = snapshot.data ?? [];
-
-        if (sections.isEmpty) {
-          return const SizedBox.shrink();
-        }
-
-        return TextButton.icon(
-          onPressed: () => _showSectionPicker(context, sections, currentSection),
-          icon: const Icon(AppIcon.swap, size: 18),
-          label: Text(currentSection.name, style: const TextStyle(fontSize: 12)),
-          style: TextButton.styleFrom(
-            padding: const EdgeInsets.symmetric(horizontal: 8),
-            minimumSize: Size.zero,
-            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+        final sections = snapshot.data?.when(ok: (v) => v, error: (_) => <Section>[]) ?? const <Section>[];
+        if (sections.isEmpty) return const SizedBox.shrink();
+        return Tooltip(
+          message: 'Idioma: ${current.name}',
+          child: OutlinedButton.icon(
+            onPressed: () => _pick(sections, current),
+            icon: const Icon(AppIcon.language, size: 16, color: AppColors.inkMuted),
+            label: Text(current.code.toUpperCase(), style: const TextStyle(fontSize: 13)),
+            style: OutlinedButton.styleFrom(
+              minimumSize: const Size(0, 40),
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+            ),
           ),
         );
       },

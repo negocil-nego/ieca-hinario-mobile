@@ -35,7 +35,35 @@ Este projeto é um aplicativo Flutter estruturado. Para configurar o ambiente de
 3.  **Compilar o projeto:**
     Execute o comando abaixo na pasta raiz:
     `flutter pub get`
-    `flutter run`
+    `flutter run --dart-define-from-file=.env`
+
+## Origem dos dados (SQLite ou Supabase)
+
+O conteúdo (hinos, litanias, salmos e invocações) pode vir de duas fontes, escolhidas no ficheiro `.env`:
+
+*   `DATA_SOURCE=sqlite` (padrão): usa a base de dados embutida em `assets/db/app.db`, funciona offline.
+*   `DATA_SOURCE=supabase`: lê o conteúdo de um projeto Supabase.
+
+Os **favoritos, o histórico e as preferências ficam sempre no SQLite local** (`user.db`), seja qual for a fonte do conteúdo.
+
+1.  Copie `.env.example` para `.env` e ajuste os valores (o `.env` não vai para o repositório).
+2.  Execute com: `flutter run --dart-define-from-file=.env` (o mesmo vale para `flutter build`). Sem o ficheiro, a app usa SQLite.
+
+### Preparar o Supabase
+
+1.  No SQL Editor do Supabase, corra `supabase/schema.sql` (cria as tabelas só de leitura).
+2.  Gere os dados a partir da base local: `python3 tool/export_sqlite_to_supabase.py` (cria os ficheiros em `supabase/seed/`, já incluídos no projeto).
+3.  Corra cada ficheiro de `supabase/seed/` no SQL Editor, pela ordem dos números (01 a 13). Pode repetir um ficheiro sem duplicar dados.
+4.  Para confirmar que tudo entrou, corra `supabase/verify.sql`: cada tabela deve mostrar OK.
+5.  Coloque `SUPABASE_URL` e `SUPABASE_PUBLISHABLE_KEY` no `.env` e defina `DATA_SOURCE=supabase`.
+
+## Estrutura do código
+
+*   `lib/config/`: ambiente (`env/app_env.dart`), bases de dados (`database/`) e a fábrica de repositórios (`repositories.dart`), que escolhe SQLite ou Supabase.
+*   `lib/feature/<conteúdo>/data/repository/`: interface + implementação `*.sqlite.repo.dart` e `*.supabase.repo.dart`.
+*   `lib/feature/<conteúdo>/data/service/`: junta o conteúdo com os favoritos/histórico locais.
+*   `lib/feature/user_data/`: favoritos, histórico e preferências (sempre SQLite).
+*   `lib/ui/`: ecrãs e componentes; cores em `ui/core/shared/app_colors.dart` (branco principal, rosa `#CF3558` secundário).
 
 ## Publicação e Distribuição
 

@@ -1,23 +1,22 @@
 import 'package:flutter/foundation.dart';
-import 'package:mobile/_import.dart';
 
-class NavTabProvider  with ChangeNotifier {
-  final _pageview = PageViewModel();
-  int _navIndex = 0;
+/// Abas da navegação inferior, pela ordem em que aparecem.
+enum NavTab { home, hymn, litany, psalm, invocation }
 
-  int get navIndex => _navIndex;
+class NavTabProvider with ChangeNotifier {
+  NavTab _tab = NavTab.home;
 
-  void _getIndexNavItem(String nav) {
-    int idx = _pageview.navItems.indexWhere((item) => item.nav == nav);
-    if(idx >= 0) {
-      _navIndex = idx;
-      notifyListeners();
-    }
+  NavTab get tab => _tab;
+  int get navIndex => _tab.index;
+
+  void select(NavTab tab) {
+    if (tab == _tab) return;
+    _tab = tab;
+    notifyListeners();
   }
 
-  void navToHome() =>_getIndexNavItem(NavItemEnum.home);
-  void navToHymn() =>_getIndexNavItem(NavItemEnum.hymn);
-  void navToPsalm() =>_getIndexNavItem(NavItemEnum.psalms);
-  void navToLitany() =>_getIndexNavItem(NavItemEnum.litany);
-  void navToInvocation() =>_getIndexNavItem(NavItemEnum.invocation);
+  void navToHymn() => select(NavTab.hymn);
+  void navToLitany() => select(NavTab.litany);
+  void navToPsalm() => select(NavTab.psalm);
+  void navToInvocation() => select(NavTab.invocation);
 }

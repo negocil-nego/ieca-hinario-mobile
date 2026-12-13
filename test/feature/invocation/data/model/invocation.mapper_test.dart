@@ -6,7 +6,7 @@ void main() {
     final section = SectionMapper.empty();
 
     group('toMapper', () {
-      test('should map all fields correctly', () {
+      test('should map content fields and ignore legacy user columns', () {
         final row = <String, Object?>{
           'id': 1,
           'name': 'Invocação 1',
@@ -19,9 +19,9 @@ void main() {
         expect(result.id, 1);
         expect(result.name, 'Invocação 1');
         expect(result.position, 5);
-        expect(result.isFavorite, true);
-        expect(result.accessCount, 10);
-        expect(result.lastAccessedAt, DateTime.fromMillisecondsSinceEpoch(1700000000000));
+        expect(result.isFavorite, false); // favoritos vivem em tb_user_item
+        expect(result.accessCount, 0);
+        expect(result.lastAccessedAt, isNull);
         expect(result.section, same(section));
       });
 
@@ -62,7 +62,7 @@ void main() {
         expect(result.isFavorite, false);
       });
 
-      test('should parse is_favorite 1 as true', () {
+      test('should ignore legacy is_favorite column', () {
         final row = <String, Object?>{
           'id': 5,
           'name': 'Invocation 5',
@@ -71,7 +71,7 @@ void main() {
           'access_count': 0,
         };
         final result = InvocationMapper.toMapper(row, section);
-        expect(result.isFavorite, true);
+        expect(result.isFavorite, false); // favoritos vivem em tb_user_item
       });
 
       test('should handle access_count 0', () {
@@ -126,7 +126,7 @@ void main() {
     final invocation = InvocationMapper.empty();
 
     group('toMapper', () {
-      test('should map all fields correctly including books', () {
+      test('should map all fields including books', () {
         final row = <String, Object?>{
           'id': 1,
           'content': 'Texto 1',
@@ -148,10 +148,7 @@ void main() {
           'position': 1,
           'books': null,
         };
-        expect(
-          () => InvocationContentMapper.toMapper(row, invocation),
-          throwsA(isA<TypeError>()),
-        );
+        expect(InvocationContentMapper.toMapper(row, invocation).books, isNull);
       });
 
       test('should map fields when books is not in map', () {
@@ -160,10 +157,7 @@ void main() {
           'content': 'Texto 3',
           'position': 3,
         };
-        expect(
-          () => InvocationContentMapper.toMapper(row, invocation),
-          throwsA(isA<TypeError>()),
-        );
+        expect(InvocationContentMapper.toMapper(row, invocation).books, isNull);
       });
     });
 

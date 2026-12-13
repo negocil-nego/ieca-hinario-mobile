@@ -33,10 +33,9 @@ void main() {
       expect(result.name, 'Salmos 1');
       expect(result.position, 2);
       expect(result.section.id, section.id);
-      expect(result.lastAccessedAt,
-          DateTime.fromMillisecondsSinceEpoch(1700000000000));
-      expect(result.isFavorite, true);
-      expect(result.accessCount, 5);
+      expect(result.lastAccessedAt, isNull);
+      expect(result.isFavorite, false); // favoritos vivem em tb_user_item
+      expect(result.accessCount, 0);
     });
 
     test('toMapper handles null last_accessed_at', () {
@@ -81,7 +80,7 @@ void main() {
 
       final result = PsalmsMapper.toMapper(row, section);
 
-      expect(result.isFavorite, true);
+      expect(result.isFavorite, false); // favoritos vivem em tb_user_item
     });
 
     test('toMapper handles null access_count', () {

@@ -1,11 +1,12 @@
+# Gerar splash nativo: dart run flutter_native_splash:create
+# Fundo branco + escudo SEM a pomba (150dp de altura). A pomba entra depois,
+# a voar, na splash animada (lib/ui/splash/animated_splash_screen.dart).
 flutter_native_splash:
-  color: "#fc6665"
-  image: "assets/img/ieca_1152.png"
+  color: "#FFFFFF"
+  image: "assets/splash/splash_logo.png"
   android: true
   ios: true
 
   android_12:
-    image: "assets/img/ieca_960.png"
-    icon_background_color: "#fc6665"
-    image_dark: "assets/img/ieca_960.png"
-    icon_background_color_dark: "#fc6665"
+    image: "assets/splash/splash_android12.png"
+    color: "#FFFFFF"

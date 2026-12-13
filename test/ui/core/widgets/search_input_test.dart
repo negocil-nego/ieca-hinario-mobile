@@ -3,11 +3,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile/_import.dart';
 
 void main() {
-  testWidgets('Renders with default hint text Procurar...', (tester) async {
+  testWidgets('Renders with default hint text Procurar…', (tester) async {
     await tester.pumpWidget(MaterialApp(
       home: Scaffold(body: SearchInput()),
     ));
-    expect(find.text('Procurar...'), findsOneWidget);
+    expect(find.text('Procurar…'), findsOneWidget);
   });
 
   testWidgets('Renders custom hintText', (tester) async {
@@ -15,7 +15,7 @@ void main() {
       home: Scaffold(body: SearchInput(hintText: 'Pesquisar...')),
     ));
     expect(find.text('Pesquisar...'), findsOneWidget);
-    expect(find.text('Procurar...'), findsNothing);
+    expect(find.text('Procurar…'), findsNothing);
   });
 
   testWidgets('Calls onChanged when text changes', (tester) async {

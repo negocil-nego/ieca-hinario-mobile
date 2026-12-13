@@ -32,9 +32,9 @@ void main() {
       expect(result.name, 'Litany of the Holy Spirit');
       expect(result.position, 3);
       expect(result.section, same(section));
-      expect(result.lastAccessedAt, DateTime.fromMillisecondsSinceEpoch(1700000000000));
-      expect(result.isFavorite, true);
-      expect(result.accessCount, 5);
+      expect(result.lastAccessedAt, isNull);
+      expect(result.isFavorite, false); // favoritos vivem em tb_user_item
+      expect(result.accessCount, 0);
     });
 
     test('toMapper handles null last_accessed_at', () {
@@ -68,8 +68,8 @@ void main() {
       final result = LitanyMapper.toMapper(row, section);
 
       expect(result.lastAccessedAt, isNull);
-      expect(result.isFavorite, true);
-      expect(result.accessCount, 10);
+      expect(result.isFavorite, false); // favoritos vivem em tb_user_item
+      expect(result.accessCount, 0);
     });
 
     test('toMapper handles missing access_count key', () {
@@ -99,7 +99,7 @@ void main() {
         'last_accessed_at': null, 'is_favorite': 0, 'access_count': 0,
       };
 
-      expect(LitanyMapper.toMapper(rowTrue, section).isFavorite, true);
+      expect(LitanyMapper.toMapper(rowTrue, section).isFavorite, false);
       expect(LitanyMapper.toMapper(rowFalse, section).isFavorite, false);
     });
   });

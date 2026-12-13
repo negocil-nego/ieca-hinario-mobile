@@ -1,215 +1,93 @@
 import 'package:mobile/_import.dart';
 
 class PsalmSqliteRepo implements IPsalmRepo {
-  @override
-  Future<int> count() async {
+  static const _titles = 'tb_psalms_title';
+  static const _contents = 'tb_psalms_content';
+
+  Future<Result<R>> _run<R>(Future<R> Function() body) async {
     try {
-      final db = await openAppDatabase();
-      final result = await db.rawQuery('SELECT COUNT(*) as cnt FROM tb_psalms_title');
-      return (result.first['cnt'] as int?) ?? 0;
+      return Result.ok(await body());
     } catch (e) {
-      return 0;
+      return Result.error(Exception(e.toString()));
     }
+  }
+
+  @override
+  Future<Result<List<PsalmsTitle>>> findBySection(Section section) => _run(() async {
+        final db = await ContentDatabase.open();
+        final rows = await db.query(_titles, where: 'section_id = ?', whereArgs: [section.id], orderBy: 'position ASC');
+        return rows.map((r) => PsalmsMapper.toMapper(r, section)).toList();
+      });
+
+  @override
+  Future<Result<List<PsalmsTitle>>> findByIds(Section section, List<int> ids) => _run(() async {
+        if (ids.isEmpty) return <PsalmsTitle>[];
+        final db = await ContentDatabase.open();
+        final rows = await db.query(
+          _titles,
+          where: 'section_id = ? AND id IN (${List.filled(ids.length, '?').join(',')})',
+          whereArgs: [section.id, ...ids],
+          orderBy: 'position ASC',
+        );
+        return rows.map((r) => PsalmsMapper.toMapper(r, section)).toList();
+      });
+
+  @override
+  Future<Result<List<PsalmsTitle>>> search(String search, Section section) => _run(() async {
+        final db = await ContentDatabase.open();
+        final like = '%${search.trim()}%';
+        final rows = await db.rawQuery('''
+          SELECT DISTINCT t.*
+          FROM $_titles t
+          LEFT JOIN $_contents c ON c.psalms_title_id = t.id
+          WHERE t.section_id = ? AND (c.content LIKE ? OR t.name LIKE ?)
+          ORDER BY t.position ASC
+        ''', [section.id, like, like]);
+        return rows.map((r) => PsalmsMapper.toMapper(r, section)).toList();
+      });
+
+  Future<Result<PsalmsTitle?>> _neighbour(PsalmsTitle current, String op, String order) => _run(() async {
+        final db = await ContentDatabase.open();
+        final rows = await db.query(
+          _titles,
+          where: 'section_id = ? AND position $op ?',
+          whereArgs: [current.section.id, current.position],
+          orderBy: 'position $order',
+          limit: 1,
+        );
+        return rows.isEmpty ? null : PsalmsMapper.toMapper(rows.first, current.section);
+      });
+
+  @override
+  Future<Result<PsalmsTitle?>> findNext(PsalmsTitle current) => _neighbour(current, '>', 'ASC');
+
+  @override
+  Future<Result<PsalmsTitle?>> findPrevious(PsalmsTitle current) => _neighbour(current, '<', 'DESC');
+
+  @override
+  Future<Result<List<PsalmsContent>>> findContents(PsalmsTitle title) => _run(() async {
+        final db = await ContentDatabase.open();
+        final rows = await db.query(_contents, where: 'psalms_title_id = ?', whereArgs: [title.id], orderBy: 'position ASC');
+        return rows.map((r) => PsalmsContentMapper.toMapper(r, title)).toList();
+      });
+
+  @override
+  Future<Result<PsalmsContent>> findFirstContent(PsalmsTitle title) async {
+    final result = await findContents(title);
+    return result.when(
+      ok: (list) => list.isEmpty ? Result.error(Exception('Sem conteúdo')) : Result.ok(list.first),
+      error: Result.error,
+    );
   }
 
   @override
   Future<int> countBySection(Section section) async {
     try {
-      final db = await openAppDatabase();
-      final result = await db.rawQuery(
-        'SELECT COUNT(*) as cnt FROM tb_psalms_title WHERE section_id = ?',
-        [section.id],
-      );
-      return (result.first['cnt'] as int?) ?? 0;
-    } catch (e) {
+      final db = await ContentDatabase.open();
+      final rows = await db.rawQuery('SELECT COUNT(*) AS cnt FROM $_titles WHERE section_id = ?', [section.id]);
+      return (rows.first['cnt'] as int?) ?? 0;
+    } catch (_) {
       return 0;
-    }
-  }
-
-  @override
-  Future<Result<List<PsalmsTitle>>> findBySection(Section section) async {
-    try {
-      final db = await openAppDatabase();
-      final rows = await db.query(
-        'tb_psalms_title',
-        where: 'section_id = ?',
-        whereArgs: [section.id],
-        orderBy: 'position ASC',
-      );
-      final titles = rows.map((row) => PsalmsMapper.toMapper(row, section)).toList();
-      return Result.ok(titles);
-    } catch (e) {
-      return Result.error(Exception(e.toString()));
-    }
-  }
-
-  @override
-  Future<Result<List<PsalmsContent>>> findContentByPsalmsTitle(PsalmsTitle psalmsTitle) async {
-    try {
-      final db = await openAppDatabase();
-      final rows = await db.query(
-        'tb_psalms_content',
-        where: 'psalms_title_id = ?',
-        whereArgs: [psalmsTitle.id],
-        orderBy: 'position ASC',
-      );
-      final list = rows.map((row) => PsalmsContentMapper.toMapper(row, psalmsTitle)).toList();
-      return Result.ok(list);
-    } catch (e) {
-      return Result.error(Exception(e.toString()));
-    }
-  }
-
-  @override
-  Future<Result<PsalmsContent>> findContentFist(PsalmsTitle psalmsTitle) async {
-    try {
-      final db = await openAppDatabase();
-      final rows = await db.query(
-        'tb_psalms_content',
-        where: 'psalms_title_id = ?',
-        whereArgs: [psalmsTitle.id],
-        orderBy: 'position ASC',
-      );
-      if (rows.isEmpty) return Result.error(Exception('No content found'));
-      return Result.ok(PsalmsContentMapper.toMapper(rows.first, psalmsTitle));
-    } catch (e) {
-      return Result.error(Exception(e.toString()));
-    }
-  }
-
-  @override
-  Future<Result<List<PsalmsTitle>>> findLastAccessedBySection(Section section, {int limit = 10}) async {
-    try {
-      final db = await openAppDatabase();
-      final rows = await db.query(
-        'tb_psalms_title',
-        where: 'section_id = ? AND last_accessed_at IS NOT NULL',
-        whereArgs: [section.id],
-        orderBy: 'last_accessed_at DESC',
-        limit: limit,
-      );
-      final list = rows.map((row) => PsalmsMapper.toMapper(row, section)).toList();
-      return Result.ok(list);
-    } catch (e) {
-      return Result.error(Exception(e.toString()));
-    }
-  }
-
-  @override
-  Future<Result<List<PsalmsTitle>>> findMostAccessedBySection(Section section, {int limit = 10}) async {
-    try {
-      final db = await openAppDatabase();
-      final rows = await db.query(
-        'tb_psalms_title',
-        where: 'section_id = ?',
-        whereArgs: [section.id],
-        orderBy: 'access_count DESC',
-        limit: limit,
-      );
-      final list = rows.map((row) => PsalmsMapper.toMapper(row, section)).toList();
-      return Result.ok(list);
-    } catch (e) {
-      return Result.error(Exception(e.toString()));
-    }
-  }
-
-  @override
-  Future<Result<List<PsalmsTitle>>> search(String search, Section section) async {
-    try {
-      final db = await openAppDatabase();
-      final rows = await db.rawQuery('''
-        SELECT DISTINCT t.*
-        FROM tb_psalms_title t
-        INNER JOIN tb_psalms_content c ON c.psalms_title_id = t.id
-        WHERE c.content LIKE ? AND t.section_id = ?
-        ORDER BY t.position ASC
-      ''', ['%$search%', section.id]);
-      final list = rows.map((row) => PsalmsMapper.toMapper(row, section)).toList();
-      return Result.ok(list);
-    } catch (e) {
-      return Result.error(Exception(e.toString()));
-    }
-  }
-
-  @override
-  Future<Result<List<PsalmsTitle>>> findFavouritesBySection(Section section) async {
-    try {
-      final db = await openAppDatabase();
-      final rows = await db.query(
-        'tb_psalms_title',
-        where: 'section_id = ? AND is_favorite = 1',
-        whereArgs: [section.id],
-        orderBy: 'position ASC',
-      );
-      final titles = rows.map((row) => PsalmsMapper.toMapper(row, section)).toList();
-      return Result.ok(titles);
-    } catch (e) {
-      return Result.error(Exception(e.toString()));
-    }
-  }
-
-  @override
-  Future<Result<PsalmsTitle?>> findNext(PsalmsTitle current) async {
-    try {
-      final db = await openAppDatabase();
-      final rows = await db.query(
-        'tb_psalms_title',
-        where: 'section_id = ? AND position > ?',
-        whereArgs: [current.section.id, current.position],
-        orderBy: 'position ASC',
-        limit: 1,
-      );
-      if (rows.isEmpty) return Result.ok(null);
-      return Result.ok(PsalmsMapper.toMapper(rows.first, current.section));
-    } catch (e) {
-      return Result.error(Exception(e.toString()));
-    }
-  }
-
-  @override
-  Future<Result<PsalmsTitle?>> findPrevious(PsalmsTitle current) async {
-    try {
-      final db = await openAppDatabase();
-      final rows = await db.query(
-        'tb_psalms_title',
-        where: 'section_id = ? AND position < ?',
-        whereArgs: [current.section.id, current.position],
-        orderBy: 'position DESC',
-        limit: 1,
-      );
-      if (rows.isEmpty) return Result.ok(null);
-      return Result.ok(PsalmsMapper.toMapper(rows.first, current.section));
-    } catch (e) {
-      return Result.error(Exception(e.toString()));
-    }
-  }
-
-  @override
-  Future<Result<void>> updateLastAccessed(int id) async {
-    try {
-      final db = await openAppDatabase();
-      final now = DateTime.now().millisecondsSinceEpoch;
-      await db.rawUpdate(
-        'UPDATE tb_psalms_title SET last_accessed_at = ?, access_count = access_count + 1 WHERE id = ?',
-        [now, id],
-      );
-      return Result.ok(null);
-    } catch (e) {
-      return Result.error(Exception(e.toString()));
-    }
-  }
-
-  @override
-  Future<Result<void>> toggleFavorite(int id) async {
-    try {
-      final db = await openAppDatabase();
-      await db.rawUpdate(
-        'UPDATE tb_psalms_title SET is_favorite = CASE WHEN is_favorite = 1 THEN 0 ELSE 1 END WHERE id = ?',
-        [id],
-      );
-      return Result.ok(null);
-    } catch (e) {
-      return Result.error(Exception(e.toString()));
     }
   }
 }

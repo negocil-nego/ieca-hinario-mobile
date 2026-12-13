@@ -1,8 +1,10 @@
 import 'package:mobile/_import.dart';
 
 final class HymnNumberType {
-  static const String NORMAL = 'NORMAL';
-  static const String ADICIONAL = 'ADICIONAL';
+  HymnNumberType._();
+
+  static const String normal = 'NORMAL';
+  static const String additional = 'ADICIONAL';
 }
 
 class HymnsNumber {
@@ -16,20 +18,65 @@ class HymnsNumber {
   final bool isFavorite;
   final int accessCount;
 
-   HymnsNumber({
+  /// Partitura em MusicXML (URL ou caminho no Storage do Supabase).
+  final String? fileMusicXml;
+
+  /// Ficheiro MIDI (coluna `file_mdi`).
+  final String? fileMidi;
+
+  /// Gravação em MP3 (coluna `flie_mp3`, com o nome tal como está na tabela).
+  final String? fileMp3;
+
+  const HymnsNumber({
     required this.id,
     required this.num,
     required this.code,
     required this.label,
     required this.hymnsGroup,
-    this.type = HymnNumberType.NORMAL,
+    this.type = HymnNumberType.normal,
     this.lastAccessedAt,
     this.isFavorite = false,
     this.accessCount = 0,
+    this.fileMusicXml,
+    this.fileMidi,
+    this.fileMp3,
   });
+
+  /// Tem partitura ou áudio para mostrar.
+  bool get hasMedia => fileMusicXml != null || fileMidi != null || fileMp3 != null;
+
+  HymnsNumber withMedia({String? fileMusicXml, String? fileMidi, String? fileMp3}) => HymnsNumber(
+    id: id,
+    num: num,
+    code: code,
+    label: label,
+    hymnsGroup: hymnsGroup,
+    type: type,
+    lastAccessedAt: lastAccessedAt,
+    isFavorite: isFavorite,
+    accessCount: accessCount,
+    fileMusicXml: fileMusicXml,
+    fileMidi: fileMidi,
+    fileMp3: fileMp3,
+  );
 
   @override
   String toString() {
     return 'HymnsNumber{id: $id, num: $num, code: $code, label: $label, hymnsGroup: $hymnsGroup}';
   }
+
+  HymnsNumber withState(UserItemState state) => HymnsNumber(
+    id: id,
+    num: num,
+    code: code,
+    label: label,
+    hymnsGroup: hymnsGroup,
+    type: type,
+    lastAccessedAt: state.lastAccessedAt,
+    isFavorite: state.isFavorite,
+    accessCount: state.accessCount,
+    fileMusicXml: fileMusicXml,
+    fileMidi: fileMidi,
+    fileMp3: fileMp3,
+  );
 }

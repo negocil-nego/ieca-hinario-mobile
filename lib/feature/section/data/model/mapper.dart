@@ -14,7 +14,7 @@ final class SectionMapper {
   static Section empty() {
     return Section(
       id: 1,
-      code: "PT",
+      code: "pt",
       name: "Português",
       isActive: 1,
     );

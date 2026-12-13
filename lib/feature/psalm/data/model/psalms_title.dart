@@ -18,4 +18,14 @@ class PsalmsTitle {
     this.isFavorite = false,
     this.accessCount = 0,
   });
+
+  PsalmsTitle withState(UserItemState state) => PsalmsTitle(
+        id: id,
+        name: name,
+        position: position,
+        section: section,
+        lastAccessedAt: state.lastAccessedAt,
+        isFavorite: state.isFavorite,
+        accessCount: state.accessCount,
+      );
 }

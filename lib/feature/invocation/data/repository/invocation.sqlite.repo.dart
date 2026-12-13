@@ -1,216 +1,93 @@
 import 'package:mobile/_import.dart';
 
 class InvocationSqliteRepo implements IInvocationRepo {
-  @override
-  Future<int> count() async {
+  static const _titles = 'tb_invocation_title';
+  static const _contents = 'tb_invocation_content';
+
+  Future<Result<R>> _run<R>(Future<R> Function() body) async {
     try {
-      final db = await openAppDatabase();
-      final result = await db.rawQuery('SELECT COUNT(*) as cnt FROM tb_invocation_title');
-      return (result.first['cnt'] as int?) ?? 0;
+      return Result.ok(await body());
     } catch (e) {
-      return 0;
+      return Result.error(Exception(e.toString()));
     }
+  }
+
+  @override
+  Future<Result<List<InvocationTitle>>> findBySection(Section section) => _run(() async {
+        final db = await ContentDatabase.open();
+        final rows = await db.query(_titles, where: 'section_id = ?', whereArgs: [section.id], orderBy: 'position ASC');
+        return rows.map((r) => InvocationMapper.toMapper(r, section)).toList();
+      });
+
+  @override
+  Future<Result<List<InvocationTitle>>> findByIds(Section section, List<int> ids) => _run(() async {
+        if (ids.isEmpty) return <InvocationTitle>[];
+        final db = await ContentDatabase.open();
+        final rows = await db.query(
+          _titles,
+          where: 'section_id = ? AND id IN (${List.filled(ids.length, '?').join(',')})',
+          whereArgs: [section.id, ...ids],
+          orderBy: 'position ASC',
+        );
+        return rows.map((r) => InvocationMapper.toMapper(r, section)).toList();
+      });
+
+  @override
+  Future<Result<List<InvocationTitle>>> search(String search, Section section) => _run(() async {
+        final db = await ContentDatabase.open();
+        final like = '%${search.trim()}%';
+        final rows = await db.rawQuery('''
+          SELECT DISTINCT t.*
+          FROM $_titles t
+          LEFT JOIN $_contents c ON c.invocation_title_id = t.id
+          WHERE t.section_id = ? AND (c.content LIKE ? OR t.name LIKE ?)
+          ORDER BY t.position ASC
+        ''', [section.id, like, like]);
+        return rows.map((r) => InvocationMapper.toMapper(r, section)).toList();
+      });
+
+  Future<Result<InvocationTitle?>> _neighbour(InvocationTitle current, String op, String order) => _run(() async {
+        final db = await ContentDatabase.open();
+        final rows = await db.query(
+          _titles,
+          where: 'section_id = ? AND position $op ?',
+          whereArgs: [current.section.id, current.position],
+          orderBy: 'position $order',
+          limit: 1,
+        );
+        return rows.isEmpty ? null : InvocationMapper.toMapper(rows.first, current.section);
+      });
+
+  @override
+  Future<Result<InvocationTitle?>> findNext(InvocationTitle current) => _neighbour(current, '>', 'ASC');
+
+  @override
+  Future<Result<InvocationTitle?>> findPrevious(InvocationTitle current) => _neighbour(current, '<', 'DESC');
+
+  @override
+  Future<Result<List<InvocationContent>>> findContents(InvocationTitle title) => _run(() async {
+        final db = await ContentDatabase.open();
+        final rows = await db.query(_contents, where: 'invocation_title_id = ?', whereArgs: [title.id], orderBy: 'position ASC');
+        return rows.map((r) => InvocationContentMapper.toMapper(r, title)).toList();
+      });
+
+  @override
+  Future<Result<InvocationContent>> findFirstContent(InvocationTitle title) async {
+    final result = await findContents(title);
+    return result.when(
+      ok: (list) => list.isEmpty ? Result.error(Exception('Sem conteúdo')) : Result.ok(list.first),
+      error: Result.error,
+    );
   }
 
   @override
   Future<int> countBySection(Section section) async {
     try {
-      final db = await openAppDatabase();
-      final result = await db.rawQuery(
-        'SELECT COUNT(*) as cnt FROM tb_invocation_title WHERE section_id = ?',
-        [section.id],
-      );
-      return (result.first['cnt'] as int?) ?? 0;
-    } catch (e) {
+      final db = await ContentDatabase.open();
+      final rows = await db.rawQuery('SELECT COUNT(*) AS cnt FROM $_titles WHERE section_id = ?', [section.id]);
+      return (rows.first['cnt'] as int?) ?? 0;
+    } catch (_) {
       return 0;
-    }
-  }
-
-  @override
-  Future<Result<List<InvocationTitle>>> findBySection(Section section) async {
-    try {
-      final db = await openAppDatabase();
-      final rows = await db.query(
-        'tb_invocation_title',
-        where: 'section_id = ?',
-        whereArgs: [section.id],
-        orderBy: 'position ASC',
-      );
-      final list = rows.map((row) => InvocationMapper.toMapper(row, section)).toList();
-      return Result.ok(list);
-    } catch (e) {
-      return Result.error(Exception(e.toString()));
-    }
-  }
-
-  @override
-  Future<Result<List<InvocationContent>>> findContentByInvocation(InvocationTitle invocation) async {
-    try {
-      final db = await openAppDatabase();
-      final rows = await db.query(
-        'tb_invocation_content',
-        where: 'invocation_title_id = ?',
-        whereArgs: [invocation.id],
-        orderBy: 'position ASC',
-      );
-      final list = rows.map((row) => InvocationContentMapper.toMapper(row, invocation)).toList();
-      return Result.ok(list);
-    } catch (e) {
-      return Result.error(Exception(e.toString()));
-    }
-  }
-
-  @override
-  Future<Result<InvocationContent>> findContentFist(InvocationTitle invocation) async {
-    try {
-      final db = await openAppDatabase();
-      final rows = await db.query(
-        'tb_invocation_content',
-        where: 'invocation_title_id = ?',
-        whereArgs: [invocation.id],
-        orderBy: 'position ASC',
-        limit: 1,
-      );
-      if (rows.isEmpty) return Result.error(Exception('No content found'));
-      return Result.ok(InvocationContentMapper.toMapper(rows.first, invocation));
-    } catch (e) {
-      return Result.error(Exception(e.toString()));
-    }
-  }
-
-  @override
-  Future<Result<List<InvocationTitle>>> findLastAccessedBySection(Section section, {int limit = 10}) async {
-    try {
-      final db = await openAppDatabase();
-      final rows = await db.query(
-        'tb_invocation_title',
-        where: 'section_id = ? AND last_accessed_at IS NOT NULL',
-        whereArgs: [section.id],
-        orderBy: 'last_accessed_at DESC',
-        limit: limit,
-      );
-      final list = rows.map((row) => InvocationMapper.toMapper(row, section)).toList();
-      return Result.ok(list);
-    } catch (e) {
-      return Result.error(Exception(e.toString()));
-    }
-  }
-
-  @override
-  Future<Result<List<InvocationTitle>>> findMostAccessedBySection(Section section, {int limit = 10}) async {
-    try {
-      final db = await openAppDatabase();
-      final rows = await db.query(
-        'tb_invocation_title',
-        where: 'section_id = ?',
-        whereArgs: [section.id],
-        orderBy: 'access_count DESC',
-        limit: limit,
-      );
-      final list = rows.map((row) => InvocationMapper.toMapper(row, section)).toList();
-      return Result.ok(list);
-    } catch (e) {
-      return Result.error(Exception(e.toString()));
-    }
-  }
-
-  @override
-  Future<Result<List<InvocationTitle>>> search(String search, Section section) async {
-    try {
-      final db = await openAppDatabase();
-      final rows = await db.rawQuery('''
-        SELECT DISTINCT t.*
-        FROM tb_invocation_title t
-        INNER JOIN tb_invocation_content c ON c.invocation_title_id = t.id
-        WHERE c.content LIKE ? AND t.section_id = ?
-        ORDER BY t.position ASC
-      ''', ['%$search%', section.id]);
-      final list = rows.map((row) => InvocationMapper.toMapper(row, section)).toList();
-      return Result.ok(list);
-    } catch (e) {
-      return Result.error(Exception(e.toString()));
-    }
-  }
-
-  @override
-  Future<Result<List<InvocationTitle>>> findFavouritesBySection(Section section) async {
-    try {
-      final db = await openAppDatabase();
-      final rows = await db.query(
-        'tb_invocation_title',
-        where: 'section_id = ? AND is_favorite = 1',
-        whereArgs: [section.id],
-        orderBy: 'position ASC',
-      );
-      final list = rows.map((row) => InvocationMapper.toMapper(row, section)).toList();
-      return Result.ok(list);
-    } catch (e) {
-      return Result.error(Exception(e.toString()));
-    }
-  }
-
-  @override
-  Future<Result<InvocationTitle?>> findNext(InvocationTitle current) async {
-    try {
-      final db = await openAppDatabase();
-      final rows = await db.query(
-        'tb_invocation_title',
-        where: 'section_id = ? AND position > ?',
-        whereArgs: [current.section.id, current.position],
-        orderBy: 'position ASC',
-        limit: 1,
-      );
-      if (rows.isEmpty) return Result.ok(null);
-      return Result.ok(InvocationMapper.toMapper(rows.first, current.section));
-    } catch (e) {
-      return Result.error(Exception(e.toString()));
-    }
-  }
-
-  @override
-  Future<Result<InvocationTitle?>> findPrevious(InvocationTitle current) async {
-    try {
-      final db = await openAppDatabase();
-      final rows = await db.query(
-        'tb_invocation_title',
-        where: 'section_id = ? AND position < ?',
-        whereArgs: [current.section.id, current.position],
-        orderBy: 'position DESC',
-        limit: 1,
-      );
-      if (rows.isEmpty) return Result.ok(null);
-      return Result.ok(InvocationMapper.toMapper(rows.first, current.section));
-    } catch (e) {
-      return Result.error(Exception(e.toString()));
-    }
-  }
-
-  @override
-  Future<Result<void>> updateLastAccessed(int id) async {
-    try {
-      final db = await openAppDatabase();
-      final now = DateTime.now().millisecondsSinceEpoch;
-      await db.rawUpdate(
-        'UPDATE tb_invocation_title SET last_accessed_at = ?, access_count = access_count + 1 WHERE id = ?',
-        [now, id],
-      );
-      return Result.ok(null);
-    } catch (e) {
-      return Result.error(Exception(e.toString()));
-    }
-  }
-
-  @override
-  Future<Result<void>> toggleFavorite(int id) async {
-    try {
-      final db = await openAppDatabase();
-      await db.rawUpdate(
-        'UPDATE tb_invocation_title SET is_favorite = CASE WHEN is_favorite = 1 THEN 0 ELSE 1 END WHERE id = ?',
-        [id],
-      );
-      return Result.ok(null);
-    } catch (e) {
-      return Result.error(Exception(e.toString()));
     }
   }
 }

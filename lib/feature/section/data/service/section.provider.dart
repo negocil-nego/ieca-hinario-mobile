@@ -1,42 +1,33 @@
 import 'package:flutter/foundation.dart';
 import 'package:mobile/_import.dart';
 
-class SectionProvider extends ISectionService with ChangeNotifier {
-  SectionProvider({ISectionRepo? repo})
-    : super(repo: repo ?? SectionSqliteRepo()) {
-    findDefault();
+/// Secção ativa partilhada pela app.
+class SectionProvider with ChangeNotifier {
+  SectionProvider({SectionService? service}) : _service = service ?? SectionService() {
+    load();
   }
 
+  final SectionService _service;
   Section? _section;
+
   Section get section => _section ?? SectionMapper.empty();
 
-  @override
-  Future<Result<Section>> findDefault() async {
-    final result = await super.findDefault();
+  Future<void> load() async {
+    final result = await _service.findDefault();
     result.when(
       ok: (section) {
-        if (_section == null) {
-          _section = section;
-          notifyListeners();
-        } else if (section.id != _section?.id) {
+        if (section.id != _section?.id) {
           _section = section;
           notifyListeners();
         }
       },
-      error: (e) => null,
+      error: (_) {},
     );
-    return result;
   }
 
-  @override
-  Future<Result<void>> updateDefault(Section section) async {
-    try {
-      final result = await super.updateDefault(section);
-      _section = section;
-      notifyListeners();
-      return result;
-    } catch (e) {
-      rethrow;
-    }
+  Future<void> select(Section section) async {
+    await _service.updateDefault(section);
+    _section = section;
+    notifyListeners();
   }
 }

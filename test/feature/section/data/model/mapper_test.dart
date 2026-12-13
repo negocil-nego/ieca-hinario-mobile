@@ -4,10 +4,10 @@ import 'package:mobile/_import.dart';
 void main() {
   group('SectionMapper', () {
     group('toMapper', () {
-      test('should map all fields correctly when is_active = 1', () {
+      test('should map content fields and ignore legacy user columns when is_active = 1', () {
         final row = <String, Object?>{
           'id': 1,
-          'code': 'PT',
+          'code': 'pt',
           'name': 'Português',
           'is_active': 1,
         };
@@ -15,12 +15,12 @@ void main() {
         final section = SectionMapper.toMapper(row);
 
         expect(section.id, 1);
-        expect(section.code, 'PT');
+        expect(section.code, 'pt');
         expect(section.name, 'Português');
         expect(section.isActive, 1);
       });
 
-      test('should map all fields correctly when is_active = 0', () {
+      test('should map content fields and ignore legacy user columns when is_active = 0', () {
         final row = <String, Object?>{
           'id': 2,
           'code': 'EN',
@@ -54,11 +54,11 @@ void main() {
     });
 
     group('empty', () {
-      test('should return default Section with PT and isActive=1', () {
+      test('should return default Section with pt and isActive=1', () {
         final section = SectionMapper.empty();
 
         expect(section.id, 1);
-        expect(section.code, 'PT');
+        expect(section.code, 'pt');
         expect(section.name, 'Português');
         expect(section.isActive, 1);
       });

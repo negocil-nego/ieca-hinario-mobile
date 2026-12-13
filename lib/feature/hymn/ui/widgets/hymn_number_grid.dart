@@ -1,175 +1,126 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile/_import.dart';
 
+/// Título do grupo e grelha de números de hinos.
 class HymnNumberGrid extends StatefulWidget {
   final HymnsGroup hymnsGroup;
-  final bool showFavouritesOnly;
-  final bool showAdditionalOnly;
+  final HymnGridMode mode;
+  final VoidCallback? onChanged;
 
-  const HymnNumberGrid({
-    super.key,
-    required this.hymnsGroup,
-    this.showFavouritesOnly = false,
-    this.showAdditionalOnly = false,
-  });
+  const HymnNumberGrid({super.key, required this.hymnsGroup, this.mode = HymnGridMode.normal, this.onChanged});
 
   @override
   State<HymnNumberGrid> createState() => _HymnNumberGridState();
 }
 
 class _HymnNumberGridState extends State<HymnNumberGrid> {
-  final HymNumberGridViewModel _viewModel = HymNumberGridViewModel();
+  final _service = HymnNumberService();
+  late Future<Result<List<HymnsNumber>>> _future = _fetch();
 
-  Future<Result<List<HymnsNumber>>> _fetch() {
-    if (widget.showAdditionalOnly) {
-      return _viewModel.findAdditionalByGroup(widget.hymnsGroup);
-    }
-    if (widget.showFavouritesOnly) {
-      return _viewModel.findFavouritesByGroup(widget.hymnsGroup);
-    }
-    return _viewModel.findByHymnsGroup(widget.hymnsGroup);
-  }
+  Future<Result<List<HymnsNumber>>> _fetch() => switch (widget.mode) {
+    HymnGridMode.additional => _service.findAdditionalByGroup(widget.hymnsGroup),
+    HymnGridMode.favourites => _service.findFavouritesByGroup(widget.hymnsGroup),
+    HymnGridMode.normal => _service.findByHymnsGroup(widget.hymnsGroup),
+  };
 
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 5),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SectionFutureBuilder<HymnsNumber>(
-            keyValue: ValueKey('${widget.hymnsGroup.id}_${widget.showFavouritesOnly}'),
-            future: _fetch(),
-            builder: (context, items) {
-              if (items.isEmpty && (widget.showFavouritesOnly || widget.showAdditionalOnly)) {
-                return const SizedBox.shrink();
-              }
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    widget.hymnsGroup.name,
-                    style: const TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.primary,
-                    ),
-                  ),
-                  const SizedBox(height: 10,),
-                  GridView.builder(
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: 5,
-                      crossAxisSpacing: 6,
-                      mainAxisSpacing: 8,
-                      childAspectRatio: 1.1,
-                    ),
-                    itemCount: items.length,
-                    itemBuilder: (context, index) {
-                      final hymnNumber = items[index];
-                      return _HymnNumberCard(hymnNumber: hymnNumber);
-                    },
-                  ),
-                ],
-              );
-            },
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _HymnNumberCard extends StatefulWidget {
-  final HymnsNumber hymnNumber;
-
-  const _HymnNumberCard({required this.hymnNumber});
-
-  @override
-  State<_HymnNumberCard> createState() => _HymnNumberCardState();
-}
-
-class _HymnNumberCardState extends State<_HymnNumberCard> {
-  final _viewModel = HymNumberGridViewModel();
-  late bool _isFavorite;
-
-  @override
-  void initState() {
-    super.initState();
-    _isFavorite = widget.hymnNumber.isFavorite;
-  }
-
-  void _onTap() {
-    _viewModel.updateLastAccessed(widget.hymnNumber.id);
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      constraints: BoxConstraints(
-        maxWidth: double.infinity,
-        maxHeight: MediaQuery.of(context).size.height,
-      ),
-      builder: (context) => HymnContentBottomSheet(hymnNumber: widget.hymnNumber),
-    );
-  }
-
-  void _onFavorite() {
-    _viewModel.toggleFavorite(widget.hymnNumber.id);
+  Future<void> _open(HymnsNumber hymn) async {
+    await openHymnReader(context, hymn);
+    if (!mounted) return;
     setState(() {
-      _isFavorite = !_isFavorite;
+      _future = _fetch();
     });
+    widget.onChanged?.call();
   }
 
   @override
   Widget build(BuildContext context) {
-    return Stack(
-      children: [
-        InkWell(
-          onTap: _onTap,
-          borderRadius: BorderRadius.circular(12),
-          child: Container(
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(12),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withAlpha(13),
-                  blurRadius: 4,
-                  offset: const Offset(0, 2),
+    final group = widget.hymnsGroup;
+    return FutureBuilder<Result<List<HymnsNumber>>>(
+      future: _future,
+      builder: (context, snapshot) {
+        final items = snapshot.data?.when(ok: (v) => v, error: (_) => <HymnsNumber>[]) ?? const <HymnsNumber>[];
+        if (snapshot.connectionState != ConnectionState.waiting && items.isEmpty) {
+          return const SizedBox.shrink();
+        }
+        return Padding(
+          padding: const EdgeInsets.only(bottom: 22),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Expanded(
+                    child: Text(
+                      group.name,
+                      style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: AppColors.ink),
+                    ),
+                  ),
+                  if (group.beginning > 0)
+                    Text(
+                      '${group.beginning} – ${group.finished}',
+                      style: const TextStyle(fontSize: 12, color: AppColors.inkMuted),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 10),
+              if (snapshot.connectionState == ConnectionState.waiting)
+                const SizedBox(height: 60, child: Center(child: CircularProgressIndicator()))
+              else
+                GridView.builder(
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: 5,
+                    crossAxisSpacing: 10,
+                    mainAxisSpacing: 10,
+                    mainAxisExtent: 60,
+                  ),
+                  itemCount: items.length,
+                  itemBuilder: (context, i) => _HymnNumberTile(hymn: items[i], onTap: () => _open(items[i])),
                 ),
-              ],
-            ),
-            alignment: Alignment.center,
-            child: Text(
-              widget.hymnNumber.num.toString(),
-              style: const TextStyle(
-                fontSize: 10,
-                color: Color(0xFF1A1A1A),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _HymnNumberTile extends StatelessWidget {
+  final HymnsNumber hymn;
+  final VoidCallback onTap;
+
+  const _HymnNumberTile({required this.hymn, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      label: 'Hino ${hymn.num}${hymn.isFavorite ? ', favorito' : ''}',
+      child: Material(
+        color: AppColors.background,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: const BorderSide(color: AppColors.border),
+        ),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(16),
+          onTap: onTap,
+          child: Stack(
+            children: [
+              Center(
+                child: Text(
+                  '${hymn.num}',
+                  style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: AppColors.ink),
+                ),
               ),
-            ),
+              if (hymn.isFavorite)
+                const Positioned(top: 7, right: 7, child: Icon(AppIcon.favorite, size: 12, color: AppColors.primary)),
+            ],
           ),
         ),
-        Positioned(
-          bottom: 0,
-          right: 0,
-          child: GestureDetector(
-            onTap: _onFavorite,
-            child: Container(
-              padding: const EdgeInsets.all(2),
-              decoration: BoxDecoration(
-                color: Colors.white.withAlpha(230),
-                shape: BoxShape.circle,
-              ),
-              child: Icon(
-                _isFavorite ? AppIcon.favorite : AppIcon.favoriteBorder,
-                size: 12,
-                color: AppColors.primary,
-              ),
-            ),
-          ),
-        ),
-      ],
+      ),
     );
   }
 }

@@ -1,11 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile/_import.dart';
 
+/// Rodapé da leitura: "Anterior" e "Próximo".
 class ContentNavButtons extends StatelessWidget {
   final bool hasPrevious;
   final bool hasNext;
   final VoidCallback? onPrevious;
   final VoidCallback? onNext;
+  final String nextLabel;
 
   const ContentNavButtons({
     super.key,
@@ -13,31 +15,35 @@ class ContentNavButtons extends StatelessWidget {
     this.hasNext = false,
     this.onPrevious,
     this.onNext,
+    this.nextLabel = 'Próximo',
   });
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+    return Container(
+      padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
+      decoration: const BoxDecoration(border: Border(top: BorderSide(color: AppColors.divider))),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          FloatingActionButton.small(
-            heroTag: null,
-            backgroundColor: hasPrevious ? AppColors.primary : Colors.grey.shade300,
+          OutlinedButton.icon(
             onPressed: hasPrevious ? onPrevious : null,
-            child: Icon(
-              AppIcon.chevronLeft,
-              color: hasPrevious ? Colors.white : Colors.grey.shade500,
-            ),
+            icon: const Icon(AppIcon.chevronLeft, size: 20),
+            label: const Text('Anterior'),
+            style: OutlinedButton.styleFrom(minimumSize: const Size(0, 52), padding: const EdgeInsets.only(left: 12, right: 18)),
           ),
-          FloatingActionButton.small(
-            heroTag: null,
-            backgroundColor: hasNext ? AppColors.primary : Colors.grey.shade300,
-            onPressed: hasNext ? onNext : null,
-            child: Icon(
-              AppIcon.chevronRight,
-              color: hasNext ? Colors.white : Colors.grey.shade500,
+          const SizedBox(width: 12),
+          Expanded(
+            child: FilledButton(
+              onPressed: hasNext ? onNext : null,
+              style: FilledButton.styleFrom(minimumSize: const Size(0, 52)),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Flexible(child: Text(nextLabel, overflow: TextOverflow.ellipsis)),
+                  const SizedBox(width: 6),
+                  const Icon(AppIcon.chevronRight, size: 20),
+                ],
+              ),
             ),
           ),
         ],

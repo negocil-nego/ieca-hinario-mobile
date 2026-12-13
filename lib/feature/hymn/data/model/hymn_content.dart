@@ -1,8 +1,10 @@
 import 'package:mobile/_import.dart';
 
 final class HymnContentTypeStanza {
-  static const String VERSE = 'VERSE';
-  static const String CHOIR = 'CHOIR';
+  HymnContentTypeStanza._();
+
+  static const String verse = 'VERSE';
+  static const String choir = 'CHOIR';
 }
 
 class HymnsContent {
@@ -17,8 +19,10 @@ class HymnsContent {
     required this.id,
     required this.position,
     required this.content,
-    this.typeStanza = 'VERSE',
+    this.typeStanza = HymnContentTypeStanza.verse,
     required this.lang,
     required this.hymnsNumber,
   });
+
+  bool get isChoir => typeStanza == HymnContentTypeStanza.choir;
 }

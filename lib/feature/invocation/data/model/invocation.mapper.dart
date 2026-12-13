@@ -7,15 +7,11 @@ final class InvocationMapper {
   }
 
   static InvocationTitle toMapper(Map<String, Object?> row, Section section) {
-    final lastAccessedRaw = row['last_accessed_at'] as int?;
     return InvocationTitle(
       id: row['id'] as int,
       name: row['name'] as String,
       position: row['position'] as int,
       section: section,
-      lastAccessedAt: lastAccessedRaw != null ? DateTime.fromMillisecondsSinceEpoch(lastAccessedRaw) : null,
-      isFavorite: (row['is_favorite'] as int?) == 1,
-      accessCount: (row['access_count'] as int?) ?? 0,
     );
   }
 }
@@ -29,7 +25,7 @@ final class InvocationContentMapper {
     return InvocationContent(
       id: row['id'] as int,
       content: row['content'] as String,
-      books: row['books'] as String,
+      books: row['books'] as String?,
       position: row['position'] as int,
       invocation: invocation,
     );
