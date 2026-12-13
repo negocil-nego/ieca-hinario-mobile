@@ -7,11 +7,11 @@ final class Repositories {
 
   static bool get _remote => AppEnv.isSupabase;
 
-  static ISectionRepo section() => _remote ? SectionSupabaseRepo() : SectionSqliteRepo();
+  static ISectionRepo section() => _remote ? SectionSupabaseRepo() : const SectionSqliteRepo();
   static IHymnGroupRepo hymnGroup() => _remote ? HymnGroupSupabaseRepo() : HymnGroupSqliteRepo();
   static IHymnNumberRepo hymnNumber() => _remote ? HymnNumberSupabaseRepo() : HymnNumberSqliteRepo();
   static IHymnContentRepo hymnContent() => _remote ? HymnContentSupabaseRepo() : HymnContentSqliteRepo();
-  static IInvocationRepo invocation() => _remote ? InvocationSupabaseRepo() : InvocationSqliteRepo();
-  static ILitanyRepo litany() => _remote ? LitanySupabaseRepo() : LitanySqliteRepo();
-  static IPsalmRepo psalm() => _remote ? PsalmSupabaseRepo() : PsalmSqliteRepo();
+  static IInvocationRepo invocation() => _remote ? InvocationSupabaseRepo() : const InvocationSqliteRepo();
+  static ILitanyRepo litany() => _remote ? LitanySupabaseRepo() : const LitanySqliteRepo();
+  static IPsalmRepo psalm() => _remote ? PsalmSupabaseRepo() : const PsalmSqliteRepo();
 }

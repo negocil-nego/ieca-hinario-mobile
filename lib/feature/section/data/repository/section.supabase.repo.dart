@@ -6,12 +6,8 @@ class SectionSupabaseRepo implements ISectionRepo {
   final SupabaseClient _client;
 
   @override
-  Future<Result<List<Section>>> findAll() async {
-    try {
-      final rows = await _client.from('tb_sections').select().order('name');
-      return Result.ok(rows.map(SectionMapper.toMapper).toList());
-    } catch (e) {
-      return Result.error(Exception(e.toString()));
-    }
-  }
+  Future<Result<List<Section>>> findAll() => Result.guard(label: 'secções (supabase)', () async {
+    final rows = await _client.from('tb_sections').select().order('name', ascending: true);
+    return rows.map(SectionMapper.toMapper).toList();
+  });
 }

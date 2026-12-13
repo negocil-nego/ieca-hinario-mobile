@@ -87,23 +87,13 @@ void main() {
       });
 
       test('should handle access_count null and default to 0', () {
-        final row = <String, Object?>{
-          'id': 7,
-          'name': 'Invocation 7',
-          'position': 7,
-          'is_favorite': 0,
-        };
+        final row = <String, Object?>{'id': 7, 'name': 'Invocation 7', 'position': 7, 'is_favorite': 0};
         final result = InvocationMapper.toMapper(row, section);
         expect(result.accessCount, 0);
       });
 
       test('should handle is_favorite null and default to false', () {
-        final row = <String, Object?>{
-          'id': 8,
-          'name': 'Invocation 8',
-          'position': 8,
-          'access_count': 0,
-        };
+        final row = <String, Object?>{'id': 8, 'name': 'Invocation 8', 'position': 8, 'access_count': 0};
         final result = InvocationMapper.toMapper(row, section);
         expect(result.isFavorite, false);
       });
@@ -127,12 +117,7 @@ void main() {
 
     group('toMapper', () {
       test('should map all fields including books', () {
-        final row = <String, Object?>{
-          'id': 1,
-          'content': 'Texto 1',
-          'position': 2,
-          'books': 'Sl 23',
-        };
+        final row = <String, Object?>{'id': 1, 'content': 'Texto 1', 'position': 2, 'books': 'Sl 23'};
         final result = InvocationContentMapper.toMapper(row, invocation);
         expect(result.id, 1);
         expect(result.content, 'Texto 1');
@@ -142,21 +127,12 @@ void main() {
       });
 
       test('should map fields when books is null', () {
-        final row = <String, Object?>{
-          'id': 2,
-          'content': 'Texto 2',
-          'position': 1,
-          'books': null,
-        };
+        final row = <String, Object?>{'id': 2, 'content': 'Texto 2', 'position': 1, 'books': null};
         expect(InvocationContentMapper.toMapper(row, invocation).books, isNull);
       });
 
       test('should map fields when books is not in map', () {
-        final row = <String, Object?>{
-          'id': 3,
-          'content': 'Texto 3',
-          'position': 3,
-        };
+        final row = <String, Object?>{'id': 3, 'content': 'Texto 3', 'position': 3};
         expect(InvocationContentMapper.toMapper(row, invocation).books, isNull);
       });
     });

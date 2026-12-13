@@ -18,7 +18,7 @@ MAX_BYTES = 200_000
 TABLES = {
     "tb_sections": ["id", "code", "name", "is_active"],
     "tb_hymns_group": ["id", "name", "beginning", "finished", "type", "section_id"],
-    "tb_hymns_number": ["id", "num", "code", "label", "type", "hymns_group_id", "file_music_xml", "file_mdi", "flie_mp3"],
+    "tb_hymns_number": ["id", "num", "code", "label", "type", "hymns_group_id", "file_music_xml", "file_mdi", "flie_mp3", "file_music_image"],
     "tb_hymns_content": ["id", "position", "content", "type_stanza", "lang", "hymns_number_id"],
     "tb_invocation_title": ["id", "name", "position", "section_id"],
     "tb_invocation_content": ["id", "position", "invocation_title_id", "books", "content"],

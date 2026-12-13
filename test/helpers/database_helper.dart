@@ -66,11 +66,39 @@ Future<void> _seed(Database db) async {
     batch.insert('tb_hymns_number', n);
   }
   for (final c in [
-    {'id': 1, 'position': 1, 'content': 'Silêncio! Silêncio,\\nAdorai a Deus.', 'type_stanza': 'VERSE', 'lang': 'pt', 'hymns_number_id': 1},
-    {'id': 2, 'position': 2, 'content': 'Oh vinde adorai a Deus', 'type_stanza': 'CHOIR', 'lang': 'pt', 'hymns_number_id': 1},
+    {
+      'id': 1,
+      'position': 1,
+      'content': 'Silêncio! Silêncio,\\nAdorai a Deus.',
+      'type_stanza': 'VERSE',
+      'lang': 'pt',
+      'hymns_number_id': 1,
+    },
+    {
+      'id': 2,
+      'position': 2,
+      'content': 'Oh vinde adorai a Deus',
+      'type_stanza': 'CHOIR',
+      'lang': 'pt',
+      'hymns_number_id': 1,
+    },
     {'id': 3, 'position': 3, 'content': 'A hora de Oração', 'type_stanza': 'VERSE', 'lang': 'pt', 'hymns_number_id': 1},
-    {'id': 4, 'position': 1, 'content': 'Santo, santo, santo', 'type_stanza': 'VERSE', 'lang': 'pt', 'hymns_number_id': 2},
-    {'id': 5, 'position': 1, 'content': 'Vinde, cristãos, cantai', 'type_stanza': 'VERSE', 'lang': 'pt', 'hymns_number_id': 3},
+    {
+      'id': 4,
+      'position': 1,
+      'content': 'Santo, santo, santo',
+      'type_stanza': 'VERSE',
+      'lang': 'pt',
+      'hymns_number_id': 2,
+    },
+    {
+      'id': 5,
+      'position': 1,
+      'content': 'Vinde, cristãos, cantai',
+      'type_stanza': 'VERSE',
+      'lang': 'pt',
+      'hymns_number_id': 3,
+    },
     {'id': 6, 'position': 1, 'content': 'Louvai ao Senhor', 'type_stanza': 'VERSE', 'lang': 'pt', 'hymns_number_id': 4},
     {'id': 7, 'position': 1, 'content': 'Grande és Tu', 'type_stanza': 'VERSE', 'lang': 'pt', 'hymns_number_id': 5},
     {'id': 8, 'position': 1, 'content': 'Ndi Suku', 'type_stanza': 'VERSE', 'lang': 'um', 'hymns_number_id': 7},

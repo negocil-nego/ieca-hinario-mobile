@@ -1,9 +1,8 @@
-
 import 'package:mobile/_import.dart';
 
 final class LitanyMapper {
   static LitanyTitle empty() {
-    return LitanyTitle(id: 0, name: "", position: 0, section: SectionMapper.empty(),);
+    return LitanyTitle(id: 0, name: '', position: 0, section: SectionMapper.empty());
   }
 
   static LitanyTitle toMapper(Map<String, Object?> row, Section section) {
@@ -18,7 +17,7 @@ final class LitanyMapper {
 
 final class LitanyContentMapper {
   static LitanyContent empty() {
-    return LitanyContent(id: 0, person: "", content: "", books: "", litany: LitanyMapper.empty(),);
+    return LitanyContent(id: 0, person: '', content: '', books: '', litany: LitanyMapper.empty());
   }
 
   static LitanyContent toMapper(Map<String, Object?> row, LitanyTitle litanyTitle) {

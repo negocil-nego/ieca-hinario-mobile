@@ -24,8 +24,15 @@ Segue-as em qualquer alteração. Responde e escreve sempre em português.
 - **Idioma:** um botão discreto "PT" no topo.
 - **Leitor:** abre em painel.
   - O refrão e a congregação têm fundo rosa suave e texto escuro.
-  - Há um botão bem visível para o próximo item, por exemplo "Próximo: Hino 2".
+  - No rodapé há dois botões pequenos, "Anterior" à esquerda e "Próximo" à direita. O "Próximo" diz só "Próximo", sem o nome do item seguinte.
+  - Há um botão de **ecrã inteiro**, ao lado de copiar e partilhar, em todos os leitores. Em ecrã inteiro só fica o conteúdo, sem cabeçalho, ferramentas, separadores nem botões Anterior e Próximo. Um botão pequeno no canto, ou o gesto de voltar, sai do ecrã inteiro.
 - Litanias, salmos e invocações partilham um único ecrã genérico. Não voltes a criar ecrãs separados.
+- Também partilham a camada de dados em `lib/feature/titled/`:
+  - `TitledSqliteRepo` e `TitledSupabaseRepo` são as duas implementações. Cada tipo só define as suas `TitledTables`: as tabelas, a coluna de ligação e a ordem do conteúdo.
+  - `TitledService` junta o conteúdo com os favoritos e o histórico.
+  - `ServiceTitledAdapter` liga o serviço ao ecrã genérico.
+
+  Não dupliques estes ficheiros por tipo.
 
 ## Início (dashboard)
 
@@ -39,7 +46,7 @@ Segue-as em qualquer alteração. Responde e escreve sempre em português.
     - Partilhar
   - As litanias **entram** no sorteio, por pedido do dono.
 - Por baixo do cartão:
-  - atalhos com as contagens (Hinos, Litanias, Salmos, Invocações)
+  - atalhos com as contagens numa grelha 2x2 (Hinos, Litanias, Salmos, Invocações): ícone, total e nome em cada cartão
   - a secção "Continuar a ler", com Recentes, Mais lidos e Favoritos
 
 ## Camada de dados
@@ -76,6 +83,24 @@ Segue-as em qualquer alteração. Responde e escreve sempre em português.
 - Os dados já foram carregados no Supabase pelo dono: 1091 hinos, 4592 estrofes, 41 litanias, 46 salmos e 27 invocações.
 - A chave publicável só lê. Criar tabelas e inserir dados faz-se no SQL Editor ou com o conector Supabase.
 
+## Partitura e áudio dos hinos
+
+- A tabela `tb_hymns_number` tem três colunas para ficheiros, tanto no Supabase como no `app.db`:
+  - `file_music_xml`: a partitura em MusicXML
+  - `file_mdi`: o MIDI
+  - `flie_mp3`: o MP3. O nome tem o erro "flie" porque é o que está no Supabase. A app aceita também `file_mp3`.
+  - `file_music_image`: a imagem da partitura, usada só quando não há MusicXML.
+- Cada coluna pode ter um URL completo ou um caminho `bucket/pasta/ficheiro` no Storage público do Supabase.
+- O leitor do hino tem dois separadores, **Letra** e **Partitura** (`ReaderTabs`). A partitura só carrega quando o separador é aberto.
+- O separador Partitura (`hymn_score_view.dart`) faz isto:
+  1. Verifica se há internet. Se não houver, mostra "Sem internet" e o botão "Tentar de novo".
+  2. Vai **sempre** buscar os ficheiros ao Supabase pelo id do hino, mesmo com `DATA_SOURCE=sqlite`. A linha local só serve de reserva se o Supabase falhar. Por isso a app tem de correr com `--dart-define-from-file=.env`; sem isso mostra "Supabase não configurado".
+  3. Mostra a partitura com o aspeto de um leitor de música:
+     - **Em cima**, a partitura, por esta ordem: o MusicXML desenhado com o OpenSheetMusicDisplay; se não houver MusicXML, a imagem (`file_music_image`); se não houver nenhum dos dois, uma capa rosa suave com o número do hino.
+     - **Em baixo**, um leitor fixo, com a capa pequena, o título, fontes à escolha (Gravação MP3, Melodia MIDI e a própria Partitura tocada a piano, com o cursor a seguir as notas), a barra de progresso, recuar e avançar 10 s, e play.
+- A página está em `hymn_score_html.dart` e corre numa WebView (`webview_flutter`). As bibliotecas vêm de CDN: o OpenSheetMusicDisplay, o Tone.js com o html-midi-player e as amostras de piano Salamander.
+- Só toca um áudio de cada vez.
+
 ## Ícone e splash
 
 - O ícone da app é gerado a partir de `assets/ic_launcher-playstore.png`, com as fontes em `assets/icon/` e a configuração em `flutter_launcher_icons.yaml`.
@@ -91,8 +116,12 @@ Segue-as em qualquer alteração. Responde e escreve sempre em português.
 ## Código
 
 - Remove o código que não é usado. Não deixes viewmodels vazios nem widgets antigos.
+- O `analysis_options.yaml` tem regras mais exigentes do que o `flutter_lints`: tipos estritos, aspas simples, `const`, futures sem `await` e ordem dos imports. Não as desligues para calar um aviso; corrige o código.
+- Um future que não precisa de ser esperado leva `unawaited(...)`.
+- Nos repositórios, usa `Result.guard(...)` em vez de `try/catch` à mão, porque regista o erro e a stack trace. Não engulas erros em silêncio: um `catch` leva um tipo (`on Exception`, `on DatabaseException`) e um `debugPrint`.
+- Formata com `dart format -l 120`.
 - Mantém a organização por feature: `lib/feature/<conteúdo>/{data,ui}`, com ficheiros barrel `_import.dart`.
-- Antes de entregar, corre os comandos abaixo. Em Dezembro de 2026 estavam limpos: o analyze sem problemas e os 108 testes a passar.
+- Antes de entregar, corre os comandos abaixo. Em Dezembro de 2026 estavam limpos: o analyze sem problemas e os 114 testes a passar.
 
   ```bash
   flutter analyze

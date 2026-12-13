@@ -1,9 +1,11 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile/_import.dart';
 
 /// Regista o acesso e abre a leitura do item.
 Future<void> openTitledReader<T, C>(BuildContext context, TitledAdapter<T, C> adapter, T item) {
-  adapter.recordAccess(item);
+  unawaited(adapter.recordAccess(item));
   return openReader(context, TitledReaderSheet<T, C>(adapter: adapter, item: item));
 }
 
@@ -29,7 +31,7 @@ class _TitledReaderSheetState<T, C> extends State<TitledReaderSheet<T, C>> with 
   @override
   void initState() {
     super.initState();
-    _loadNeighbours();
+    unawaited(_loadNeighbours());
   }
 
   Future<void> _loadNeighbours() async {
@@ -43,7 +45,7 @@ class _TitledReaderSheetState<T, C> extends State<TitledReaderSheet<T, C>> with 
 
   void _show(T? item) {
     if (item == null) return;
-    _adapter.recordAccess(item);
+    unawaited(_adapter.recordAccess(item));
     setState(() {
       _current = item;
       _isFavorite = _adapter.isFavorite(item);
@@ -51,7 +53,7 @@ class _TitledReaderSheetState<T, C> extends State<TitledReaderSheet<T, C>> with 
       _next = null;
       _previous = null;
     });
-    _loadNeighbours();
+    unawaited(_loadNeighbours());
   }
 
   Future<void> _toggleFavorite() async {
@@ -86,7 +88,6 @@ class _TitledReaderSheetState<T, C> extends State<TitledReaderSheet<T, C>> with 
       hasNext: next != null,
       onPrevious: () => _show(_previous),
       onNext: () => _show(_next),
-      nextLabel: next == null ? 'Próximo' : 'Próximo: ${_adapter.nameOf(next)}',
       body: FutureBuilder<Result<List<C>>>(
         key: ValueKey(_adapter.idOf(_current)),
         future: _contents,

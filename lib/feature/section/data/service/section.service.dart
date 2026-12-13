@@ -3,8 +3,8 @@ import 'package:mobile/_import.dart';
 /// Secções (línguas) do hinário. A secção escolhida é uma preferência local.
 class SectionService {
   SectionService({ISectionRepo? repo, IUserDataRepo? userData})
-      : repo = repo ?? Repositories.section(),
-        userData = userData ?? UserDataSqliteRepo();
+    : repo = repo ?? Repositories.section(),
+      userData = userData ?? UserDataSqliteRepo();
 
   static const defaultCode = 'pt';
   static const _prefKey = 'section_code';

@@ -69,13 +69,21 @@ void main() {
     final dir = await Directory.systemTemp.createTemp('ieca');
     final legacyPath = p.join(dir.path, 'legacy.db');
     final legacy = await databaseFactoryFfi.openDatabase(legacyPath);
-    for (final t in (await dbs.content.rawQuery("SELECT sql FROM sqlite_master WHERE type='table' AND name LIKE 'tb_%'"))) {
+    for (final t in (await dbs.content.rawQuery(
+      "SELECT sql FROM sqlite_master WHERE type='table' AND name LIKE 'tb_%'",
+    ))) {
       await legacy.execute(t['sql'] as String);
     }
     await legacy.insert('tb_sections', {'id': 2, 'code': 'um', 'name': 'Umbundu', 'is_active': 1});
     await legacy.insert('tb_hymns_number', {
-      'id': 5, 'num': 5, 'code': 'H5', 'label': 'x', 'hymns_group_id': 1,
-      'is_favorite': 1, 'access_count': 3, 'last_accessed_at': 1000,
+      'id': 5,
+      'num': 5,
+      'code': 'H5',
+      'label': 'x',
+      'hymns_group_id': 1,
+      'is_favorite': 1,
+      'access_count': 3,
+      'last_accessed_at': 1000,
     });
     await legacy.insert('tb_psalms_title', {'id': 2, 'name': 'y', 'position': 2, 'section_id': 1, 'access_count': 1});
     await legacy.close();

@@ -32,8 +32,10 @@ class _SectionSelectorState extends State<SectionSelector> {
             children: [
               const Padding(
                 padding: EdgeInsets.symmetric(horizontal: 16),
-                child: Text('Idioma do hinário',
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.ink)),
+                child: Text(
+                  'Idioma do hinário',
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.ink),
+                ),
               ),
               const SizedBox(height: 8),
               Flexible(
@@ -46,8 +48,10 @@ class _SectionSelectorState extends State<SectionSelector> {
                         selected: s.id == current.id,
                         selectedTileColor: AppColors.primarySoft,
                         selectedColor: AppColors.primary,
-                        title: Text(s.name,
-                            style: TextStyle(fontWeight: s.id == current.id ? FontWeight.w700 : FontWeight.w500)),
+                        title: Text(
+                          s.name,
+                          style: TextStyle(fontWeight: s.id == current.id ? FontWeight.w700 : FontWeight.w500),
+                        ),
                         trailing: s.id == current.id ? const Icon(Icons.check, color: AppColors.primary) : null,
                         onTap: () => Navigator.pop(ctx, s),
                       ),

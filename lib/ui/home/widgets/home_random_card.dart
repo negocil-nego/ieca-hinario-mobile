@@ -124,7 +124,7 @@ class _HomeRandomCardState extends State<HomeRandomCard> {
         color: AppColors.background,
         borderRadius: BorderRadius.circular(24),
         border: Border.all(color: AppColors.primaryBorder),
-        boxShadow: const [BoxShadow(color: Color(0x14CF3558), blurRadius: 24, offset: Offset(0, 8))],
+        boxShadow: const [BoxShadow(color: AppColors.primaryShadow, blurRadius: 24, offset: Offset(0, 8))],
       ),
       child: FutureBuilder<RandomPick?>(
         future: _future,
@@ -134,7 +134,10 @@ class _HomeRandomCardState extends State<HomeRandomCard> {
           }
           final pick = snapshot.data;
           if (pick == null) {
-            return const EmptyState(title: 'Sem conteúdo', message: 'Este idioma ainda não tem hinos, invocações ou salmos.');
+            return const EmptyState(
+              title: 'Sem conteúdo',
+              message: 'Este idioma ainda não tem hinos, invocações ou salmos.',
+            );
           }
           return AnimatedSwitcher(
             duration: const Duration(milliseconds: 250),
@@ -147,32 +150,43 @@ class _HomeRandomCardState extends State<HomeRandomCard> {
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                       decoration: BoxDecoration(color: AppColors.primarySoft, borderRadius: BorderRadius.circular(10)),
-                      child: Text(pick.badge,
-                          style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.primary)),
+                      child: Text(
+                        pick.badge,
+                        style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.primary),
+                      ),
                     ),
                     const SizedBox(width: 8),
                     Expanded(
-                      child: Text(pick.detail,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(fontSize: 12, color: AppColors.inkMuted)),
+                      child: Text(
+                        pick.detail,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontSize: 12, color: AppColors.inkMuted),
+                      ),
                     ),
                   ],
                 ),
                 const SizedBox(height: 12),
-                Text(pick.title,
-                    style: const TextStyle(fontSize: 20, height: 1.2, fontWeight: FontWeight.w700, color: AppColors.ink)),
+                Text(
+                  pick.title,
+                  style: const TextStyle(fontSize: 20, height: 1.2, fontWeight: FontWeight.w700, color: AppColors.ink),
+                ),
                 const SizedBox(height: 10),
-                Text(pick.text,
-                    maxLines: 8,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: 15, height: 1.6, color: AppColors.inkSoft)),
+                Text(
+                  pick.text,
+                  maxLines: 8,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontSize: 15, height: 1.6, color: AppColors.inkSoft),
+                ),
                 const SizedBox(height: 16),
                 Row(
                   children: [
                     FilledButton(
                       onPressed: () => pick.open(context),
-                      style: FilledButton.styleFrom(minimumSize: const Size(0, 44), padding: const EdgeInsets.symmetric(horizontal: 20)),
+                      style: FilledButton.styleFrom(
+                        minimumSize: const Size(0, 44),
+                        padding: const EdgeInsets.symmetric(horizontal: 20),
+                      ),
                       child: const Text('Ler completo'),
                     ),
                     const SizedBox(width: 10),
@@ -180,7 +194,10 @@ class _HomeRandomCardState extends State<HomeRandomCard> {
                       onPressed: () => _shuffle(section),
                       icon: const Icon(AppIcon.shuffle, size: 18, color: AppColors.primary),
                       label: const Text('Outro'),
-                      style: OutlinedButton.styleFrom(minimumSize: const Size(0, 44), padding: const EdgeInsets.symmetric(horizontal: 16)),
+                      style: OutlinedButton.styleFrom(
+                        minimumSize: const Size(0, 44),
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                      ),
                     ),
                     const Spacer(),
                     RoundIconButton(

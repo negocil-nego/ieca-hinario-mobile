@@ -33,7 +33,11 @@ class RoundIconButton extends StatelessWidget {
         child: InkWell(
           customBorder: const CircleBorder(),
           onTap: onPressed,
-          child: SizedBox(width: size, height: size, child: Icon(icon, size: 20, color: color)),
+          child: SizedBox(
+            width: size,
+            height: size,
+            child: Icon(icon, size: 20, color: color),
+          ),
         ),
       ),
     );

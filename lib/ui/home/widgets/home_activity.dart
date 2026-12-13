@@ -94,11 +94,11 @@ class ActivityLoader {
   }
 
   static (DateTime?, int) _stateOf(Object? item) => switch (item) {
-        LitanyTitle t => (t.lastAccessedAt, t.accessCount),
-        PsalmsTitle t => (t.lastAccessedAt, t.accessCount),
-        InvocationTitle t => (t.lastAccessedAt, t.accessCount),
-        _ => (null, 0),
-      };
+    LitanyTitle t => (t.lastAccessedAt, t.accessCount),
+    PsalmsTitle t => (t.lastAccessedAt, t.accessCount),
+    InvocationTitle t => (t.lastAccessedAt, t.accessCount),
+    _ => (null, 0),
+  };
 }
 
 /// "Continuar a ler": recentes, mais lidos e favoritos.
@@ -137,8 +137,10 @@ class _HomeActivityState extends State<HomeActivity> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const Text('Continuar a ler',
-            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppColors.ink)),
+        const Text(
+          'Continuar a ler',
+          style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppColors.ink),
+        ),
         const SizedBox(height: 12),
         Wrap(
           spacing: 8,
@@ -178,8 +180,7 @@ class _HomeActivityState extends State<HomeActivity> {
             }
             return Column(
               children: [
-                for (final item in items)
-                  _ActivityRow(item: item, filter: _filter, onTap: () => _open(item, section)),
+                for (final item in items) _ActivityRow(item: item, filter: _filter, onTap: () => _open(item, section)),
               ],
             );
           },
@@ -206,12 +207,14 @@ class _FilterChip extends StatelessWidget {
         onTap: onTap,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
-          child: Text(label,
-              style: TextStyle(
-                fontSize: 13,
-                fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
-                color: selected ? AppColors.primary : AppColors.inkMuted,
-              )),
+          child: Text(
+            label,
+            style: TextStyle(
+              fontSize: 13,
+              fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
+              color: selected ? AppColors.primary : AppColors.inkMuted,
+            ),
+          ),
         ),
       ),
     );
@@ -248,7 +251,9 @@ class _ActivityRow extends StatelessWidget {
       onTap: onTap,
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 12),
-        decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: AppColors.divider))),
+        decoration: const BoxDecoration(
+          border: Border(bottom: BorderSide(color: AppColors.divider)),
+        ),
         child: Row(
           children: [
             Container(
@@ -256,21 +261,27 @@ class _ActivityRow extends StatelessWidget {
               height: 40,
               alignment: Alignment.center,
               decoration: BoxDecoration(color: AppColors.primarySoft, borderRadius: BorderRadius.circular(12)),
-              child: Text(item.badge,
-                  style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.primary)),
+              child: Text(
+                item.badge,
+                style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.primary),
+              ),
             ),
             const SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(item.title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.ink)),
+                  Text(
+                    item.title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.ink),
+                  ),
                   const SizedBox(height: 3),
-                  Text(extra.isEmpty ? item.kindLabel : '${item.kindLabel} · $extra',
-                      style: const TextStyle(fontSize: 12, color: AppColors.inkMuted)),
+                  Text(
+                    extra.isEmpty ? item.kindLabel : '${item.kindLabel} · $extra',
+                    style: const TextStyle(fontSize: 12, color: AppColors.inkMuted),
+                  ),
                 ],
               ),
             ),

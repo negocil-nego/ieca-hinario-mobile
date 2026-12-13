@@ -1,3 +1,4 @@
+import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
@@ -20,7 +21,7 @@ class HymnScoreView extends StatefulWidget {
   State<HymnScoreView> createState() => _HymnScoreViewState();
 }
 
-enum _Status { checking, offline, loading, empty, error, ready }
+enum _Status { checking, offline, loading, empty, error, notConfigured, ready }
 
 class _HymnScoreViewState extends State<HymnScoreView> {
   late final HymnMediaService _service = widget.service ?? HymnMediaService();
@@ -30,7 +31,7 @@ class _HymnScoreViewState extends State<HymnScoreView> {
   @override
   void initState() {
     super.initState();
-    _load();
+    unawaited(_load());
   }
 
   Future<void> _load() async {
@@ -48,19 +49,30 @@ class _HymnScoreViewState extends State<HymnScoreView> {
         return;
       }
       final files = await Future.wait<Uint8List?>([
-        media.musicXmlUrl == null ? Future.value(null) : _service.download(media.musicXmlUrl!),
-        media.midiUrl == null ? Future.value(null) : _service.download(media.midiUrl!),
+        media.musicXmlUrl == null ? Future.value() : _service.download(media.musicXmlUrl!),
+        media.midiUrl == null ? Future.value() : _service.download(media.midiUrl!),
       ]);
-      final html = HymnScoreHtml.build(musicXml: files[0], midi: files[1], mp3Url: media.mp3Url);
-      final controller = WebViewController()
-        ..setJavaScriptMode(JavaScriptMode.unrestricted)
-        ..setBackgroundColor(AppColors.background)
-        ..loadHtmlString(html, baseUrl: 'https://cdn.jsdelivr.net/');
+      final html = HymnScoreHtml.build(
+        title: 'Hino ${widget.hymn.num}',
+        subtitle: widget.hymn.label,
+        musicXml: files[0],
+        midi: files[1],
+        mp3Url: media.mp3Url,
+        imageUrl: media.imageUrl,
+      );
+      final controller = WebViewController();
+      await controller.setJavaScriptMode(JavaScriptMode.unrestricted);
+      await controller.setBackgroundColor(AppColors.background);
+      // Mensagens e erros da página aparecem no log da app (útil em debug).
+      await controller.addJavaScriptChannel('AppLog', onMessageReceived: (m) => debugPrint('[partitura] ${m.message}'));
+      await controller.loadHtmlString(html, baseUrl: 'https://cdn.jsdelivr.net/');
       if (!mounted) return;
       setState(() {
         _web = controller;
         _status = _Status.ready;
       });
+    } on SupabaseNotConfiguredException {
+      if (mounted) setState(() => _status = _Status.notConfigured);
     } catch (e) {
       debugPrint('Partitura do hino ${widget.hymn.id}: $e');
       if (mounted) setState(() => _status = _Status.error);
@@ -113,6 +125,14 @@ class _HymnScoreViewState extends State<HymnScoreView> {
           'Houve um problema ao abrir a partitura ou o áudio deste hino.',
           AppIcon.error,
         );
+      case _Status.notConfigured:
+        return const Center(
+          child: EmptyState(
+            title: 'Supabase não configurado',
+            message: 'A partitura vem do Supabase. Abra a app com --dart-define-from-file=.env.',
+            icon: AppIcon.error,
+          ),
+        );
       case _Status.empty:
         return const Center(
           child: EmptyState(
@@ -125,7 +145,7 @@ class _HymnScoreViewState extends State<HymnScoreView> {
         return WebViewWidget(
           controller: _web!,
           // A partitura faz scroll e zoom por si; não deixa o painel roubar o gesto.
-          gestureRecognizers: {Factory<OneSequenceGestureRecognizer>(EagerGestureRecognizer.new)},
+          gestureRecognizers: const {Factory<OneSequenceGestureRecognizer>(EagerGestureRecognizer.new)},
         );
     }
   }

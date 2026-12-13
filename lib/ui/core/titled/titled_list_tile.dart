@@ -34,7 +34,7 @@ class _TitledListTileState<T, C> extends State<TitledListTile<T, C>> {
     return FutureBuilder<Result<C>>(
       future: _first,
       builder: (context, snapshot) {
-        final preview = snapshot.data?.when(ok: (c) => adapter.textOf(c), error: (_) => '') ?? '';
+        final preview = snapshot.data?.when(ok: adapter.textOf, error: (_) => '') ?? '';
         return PageListTile(
           number: adapter.positionOf(widget.item),
           title: adapter.nameOf(widget.item),

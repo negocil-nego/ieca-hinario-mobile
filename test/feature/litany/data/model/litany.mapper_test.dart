@@ -57,13 +57,7 @@ void main() {
 
     test('toMapper handles missing last_accessed_at key', () {
       final section = SectionMapper.empty();
-      final row = <String, Object?>{
-        'id': 3,
-        'name': 'Litany',
-        'position': 2,
-        'is_favorite': 1,
-        'access_count': 10,
-      };
+      final row = <String, Object?>{'id': 3, 'name': 'Litany', 'position': 2, 'is_favorite': 1, 'access_count': 10};
 
       final result = LitanyMapper.toMapper(row, section);
 
@@ -91,12 +85,20 @@ void main() {
       final section = SectionMapper.empty();
 
       final rowTrue = <String, Object?>{
-        'id': 1, 'name': 'A', 'position': 1,
-        'last_accessed_at': null, 'is_favorite': 1, 'access_count': 0,
+        'id': 1,
+        'name': 'A',
+        'position': 1,
+        'last_accessed_at': null,
+        'is_favorite': 1,
+        'access_count': 0,
       };
       final rowFalse = <String, Object?>{
-        'id': 2, 'name': 'B', 'position': 2,
-        'last_accessed_at': null, 'is_favorite': 0, 'access_count': 0,
+        'id': 2,
+        'name': 'B',
+        'position': 2,
+        'last_accessed_at': null,
+        'is_favorite': 0,
+        'access_count': 0,
       };
 
       expect(LitanyMapper.toMapper(rowTrue, section).isFavorite, false);
@@ -149,11 +151,7 @@ void main() {
 
     test('toMapper handles missing books key', () {
       final litany = LitanyMapper.empty();
-      final row = <String, Object?>{
-        'id': 3,
-        'person': 'All',
-        'content': 'Have mercy on us',
-      };
+      final row = <String, Object?>{'id': 3, 'person': 'All', 'content': 'Have mercy on us'};
 
       final result = LitanyContentMapper.toMapper(row, litany);
 
@@ -167,16 +165,10 @@ void main() {
         name: 'Test Litany',
         position: 1,
         section: section,
-        lastAccessedAt: null,
         isFavorite: true,
         accessCount: 7,
       );
-      final row = <String, Object?>{
-        'id': 10,
-        'person': 'P',
-        'content': 'C',
-        'books': null,
-      };
+      final row = <String, Object?>{'id': 10, 'person': 'P', 'content': 'C', 'books': null};
 
       final result = LitanyContentMapper.toMapper(row, litany);
 

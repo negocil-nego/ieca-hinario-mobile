@@ -1,5 +1,5 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:hugeicons/hugeicons.dart';
+import 'package:material_ui/material_ui.dart';
 
 final class AppIcon {
   AppIcon._();
@@ -36,38 +36,18 @@ final class AppIcon {
   static const history = Icons.history;
 
   // -- HugeIcon widget factories (for navigation tabs) --
-  static HugeIcon homeIcon({double size = 16, Color? color, double strokeWidth = 1}) => HugeIcon(
-    icon: HugeIcons.strokeRoundedMenuSquare,
-    size: size,
-    strokeWidth: strokeWidth,
-    color: color,
-  );
+  static HugeIcon homeIcon({double size = 16, Color? color, double strokeWidth = 1}) =>
+      HugeIcon(icon: HugeIcons.strokeRoundedMenuSquare, size: size, strokeWidth: strokeWidth, color: color);
 
-  static HugeIcon invocationIcon({double size = 16, Color? color, double strokeWidth = 1}) => HugeIcon(
-    icon: HugeIcons.strokeRoundedVolumeHigh,
-    size: size,
-    strokeWidth: strokeWidth,
-    color: color,
-  );
+  static HugeIcon invocationIcon({double size = 16, Color? color, double strokeWidth = 1}) =>
+      HugeIcon(icon: HugeIcons.strokeRoundedVolumeHigh, size: size, strokeWidth: strokeWidth, color: color);
 
-  static HugeIcon litanyIcon({double size = 16, Color? color, double strokeWidth = 1}) => HugeIcon(
-    icon: HugeIcons.strokeRoundedFile02,
-    size: size,
-    strokeWidth: strokeWidth,
-    color: color,
-  );
+  static HugeIcon litanyIcon({double size = 16, Color? color, double strokeWidth = 1}) =>
+      HugeIcon(icon: HugeIcons.strokeRoundedFile02, size: size, strokeWidth: strokeWidth, color: color);
 
-  static HugeIcon hymnIcon({double size = 16, Color? color, double strokeWidth = 1}) => HugeIcon(
-    icon: HugeIcons.strokeRoundedMusic3,
-    size: size,
-    strokeWidth: strokeWidth,
-    color: color,
-  );
+  static HugeIcon hymnIcon({double size = 16, Color? color, double strokeWidth = 1}) =>
+      HugeIcon(icon: HugeIcons.strokeRoundedMusic3, size: size, strokeWidth: strokeWidth, color: color);
 
-  static HugeIcon psalmIcon({double size = 16, Color? color, double strokeWidth = 1}) => HugeIcon(
-    icon: HugeIcons.strokeRoundedBook04,
-    size: size,
-    strokeWidth: strokeWidth,
-    color: color,
-  );
+  static HugeIcon psalmIcon({double size = 16, Color? color, double strokeWidth = 1}) =>
+      HugeIcon(icon: HugeIcons.strokeRoundedBook04, size: size, strokeWidth: strokeWidth, color: color);
 }

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile/_import.dart';
 import 'package:package_info_plus/package_info_plus.dart';
@@ -10,18 +12,18 @@ class AppDrawer extends StatefulWidget {
 }
 
 class _AppDrawerState extends State<AppDrawer> {
-  String _appVersion = "";
+  String _appVersion = '';
 
   @override
   void initState() {
     super.initState();
-    _loadVersion();
+    unawaited(_loadVersion());
   }
 
   Future<void> _loadVersion() async {
     final info = await PackageInfo.fromPlatform();
     if (mounted) {
-      setState(() => _appVersion = "${info.version}+${info.buildNumber}");
+      setState(() => _appVersion = '${info.version}+${info.buildNumber}');
     }
   }
 
@@ -34,18 +36,14 @@ class _AppDrawerState extends State<AppDrawer> {
             width: MediaQuery.of(context).size.width,
             height: 200,
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.center,
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Image.asset(AppAsset.logo, height: 48),
                 const SizedBox(height: 8),
-                const Text(
-                  "IECA Hinário",
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-                ),
+                const Text('IECA Hinário', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
                 Text(
-                  _appVersion.isNotEmpty ? "v$_appVersion" : "",
-                  style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
+                  _appVersion.isNotEmpty ? 'v$_appVersion' : '',
+                  style: const TextStyle(fontSize: 12, color: AppColors.inkMuted),
                 ),
               ],
             ),
@@ -54,56 +52,46 @@ class _AppDrawerState extends State<AppDrawer> {
             child: ListView(
               padding: EdgeInsets.zero,
               children: [
-                const _SectionHeader(title: "Orações"),
+                const _SectionHeader(title: 'Orações'),
                 ListTile(
                   leading: const Icon(AppIcon.menuBook),
-                  title: const Text("Credo Apostólico"),
+                  title: const Text('Credo Apostólico'),
                   onTap: () {
                     Navigator.of(context).pop();
-                    Navigator.of(context).push(
-                      MaterialPageRoute(builder: (_) => const CreedPage()),
-                    );
+                    Navigator.of(context).push(MaterialPageRoute(builder: (_) => const CreedPage()));
                   },
                 ),
                 ListTile(
                   leading: const Icon(AppIcon.book),
-                  title: const Text("Oração do Senhor"),
+                  title: const Text('Oração do Senhor'),
                   onTap: () {
                     Navigator.of(context).pop();
-                    Navigator.of(context).push(
-                      MaterialPageRoute(builder: (_) => const LordPrayerPage()),
-                    );
+                    Navigator.of(context).push(MaterialPageRoute(builder: (_) => const LordPrayerPage()));
                   },
                 ),
-                const _SectionHeader(title: "Aplicativo"),
+                const _SectionHeader(title: 'Aplicativo'),
                 ListTile(
                   leading: const Icon(AppIcon.privacy),
-                  title: const Text("Política de privacidade"),
+                  title: const Text('Política de privacidade'),
                   onTap: () {
                     Navigator.of(context).pop();
-                    Navigator.of(context).push(
-                      MaterialPageRoute(builder: (_) => const PrivacyPolicyPage()),
-                    );
+                    Navigator.of(context).push(MaterialPageRoute(builder: (_) => const PrivacyPolicyPage()));
                   },
                 ),
                 ListTile(
                   leading: const Icon(AppIcon.fileDescription),
-                  title: const Text("Termos de uso"),
+                  title: const Text('Termos de uso'),
                   onTap: () {
                     Navigator.of(context).pop();
-                    Navigator.of(context).push(
-                      MaterialPageRoute(builder: (_) => const TermsOfUsePage()),
-                    );
+                    Navigator.of(context).push(MaterialPageRoute(builder: (_) => const TermsOfUsePage()));
                   },
                 ),
                 ListTile(
                   leading: const Icon(AppIcon.info),
-                  title: const Text("Sobre"),
+                  title: const Text('Sobre'),
                   onTap: () {
                     Navigator.of(context).pop();
-                    Navigator.of(context).push(
-                      MaterialPageRoute(builder: (_) => const AboutPage()),
-                    );
+                    Navigator.of(context).push(MaterialPageRoute(builder: (_) => const AboutPage()));
                   },
                 ),
               ],
@@ -125,10 +113,10 @@ class _SectionHeader extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
       child: Text(
         title,
-        style: TextStyle(
+        style: const TextStyle(
           fontSize: 12,
           fontWeight: FontWeight.w600,
-          color: Colors.grey.shade500,
+          color: AppColors.inkFaint,
           letterSpacing: 0.5,
         ),
       ),

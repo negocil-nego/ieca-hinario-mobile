@@ -128,13 +128,7 @@ void main() {
     });
 
     test('toMapper parses row correctly', () {
-      final row = <String, Object?>{
-        'id': 1,
-        'person': 'David',
-        'content': content,
-        'position': 1,
-        'psalm_id': 1,
-      };
+      final row = <String, Object?>{'id': 1, 'person': 'David', 'content': content, 'position': 1, 'psalm_id': 1};
 
       final result = PsalmsContentMapper.toMapper(row, psalm);
 

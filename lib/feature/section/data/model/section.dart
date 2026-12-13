@@ -5,12 +5,7 @@ class Section {
 
   final int isActive;
 
-  const Section({
-    required this.id,
-    required this.code,
-    required this.name,
-    this.isActive = 0
-  });
+  const Section({required this.id, required this.code, required this.name, this.isActive = 0});
 
   @override
   String toString() {

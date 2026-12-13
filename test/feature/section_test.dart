@@ -7,7 +7,7 @@ void main() {
   setUp(setUpTestDatabases);
 
   test('secção padrão é Português e a escolha fica guardada', () async {
-    final service = SectionService(repo: SectionSqliteRepo());
+    final service = SectionService(repo: const SectionSqliteRepo());
     final first = (await service.findDefault()).when(ok: (s) => s, error: (e) => fail('$e'));
     expect(first.code, 'pt');
 
@@ -17,14 +17,14 @@ void main() {
   });
 
   test('findByCode ignora maiúsculas', () async {
-    final service = SectionService(repo: SectionSqliteRepo());
+    final service = SectionService(repo: const SectionSqliteRepo());
     final s = (await service.findByCode('PT')).when(ok: (s) => s, error: (e) => fail('$e'));
     expect(s.id, 1);
     expect((await service.findByCode('xx')).when(ok: (_) => false, error: (_) => true), isTrue);
   });
 
   test('o provider carrega e muda a secção', () async {
-    final provider = SectionProvider(service: SectionService(repo: SectionSqliteRepo()));
+    final provider = SectionProvider(service: SectionService(repo: const SectionSqliteRepo()));
     await provider.load();
     expect(provider.section.code, 'pt');
     var notified = 0;

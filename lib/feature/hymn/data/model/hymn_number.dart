@@ -27,6 +27,9 @@ class HymnsNumber {
   /// Gravação em MP3 (coluna `flie_mp3`, com o nome tal como está na tabela).
   final String? fileMp3;
 
+  /// Imagem da partitura (coluna `file_music_image`).
+  final String? fileMusicImage;
+
   const HymnsNumber({
     required this.id,
     required this.num,
@@ -40,25 +43,28 @@ class HymnsNumber {
     this.fileMusicXml,
     this.fileMidi,
     this.fileMp3,
+    this.fileMusicImage,
   });
 
   /// Tem partitura ou áudio para mostrar.
-  bool get hasMedia => fileMusicXml != null || fileMidi != null || fileMp3 != null;
+  bool get hasMedia => fileMusicXml != null || fileMidi != null || fileMp3 != null || fileMusicImage != null;
 
-  HymnsNumber withMedia({String? fileMusicXml, String? fileMidi, String? fileMp3}) => HymnsNumber(
-    id: id,
-    num: num,
-    code: code,
-    label: label,
-    hymnsGroup: hymnsGroup,
-    type: type,
-    lastAccessedAt: lastAccessedAt,
-    isFavorite: isFavorite,
-    accessCount: accessCount,
-    fileMusicXml: fileMusicXml,
-    fileMidi: fileMidi,
-    fileMp3: fileMp3,
-  );
+  HymnsNumber withMedia({String? fileMusicXml, String? fileMidi, String? fileMp3, String? fileMusicImage}) =>
+      HymnsNumber(
+        id: id,
+        num: num,
+        code: code,
+        label: label,
+        hymnsGroup: hymnsGroup,
+        type: type,
+        lastAccessedAt: lastAccessedAt,
+        isFavorite: isFavorite,
+        accessCount: accessCount,
+        fileMusicXml: fileMusicXml,
+        fileMidi: fileMidi,
+        fileMp3: fileMp3,
+        fileMusicImage: fileMusicImage,
+      );
 
   @override
   String toString() {
@@ -78,5 +84,6 @@ class HymnsNumber {
     fileMusicXml: fileMusicXml,
     fileMidi: fileMidi,
     fileMp3: fileMp3,
+    fileMusicImage: fileMusicImage,
   );
 }

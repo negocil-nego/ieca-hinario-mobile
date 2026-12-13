@@ -1,9 +1,11 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile/_import.dart';
 
 /// Regista o acesso e abre a leitura do hino.
 Future<void> openHymnReader(BuildContext context, HymnsNumber hymn) {
-  HymnNumberService().updateLastAccessed(hymn.id);
+  unawaited(HymnNumberService().updateLastAccessed(hymn.id));
   return openReader(context, HymnReaderSheet(hymnNumber: hymn));
 }
 
@@ -33,7 +35,7 @@ class _HymnReaderSheetState extends State<HymnReaderSheet> with FontSizeAdjustme
   @override
   void initState() {
     super.initState();
-    _loadNeighbours();
+    unawaited(_loadNeighbours());
   }
 
   Future<void> _loadFavorite() async {
@@ -43,7 +45,7 @@ class _HymnReaderSheetState extends State<HymnReaderSheet> with FontSizeAdjustme
   }
 
   Future<void> _loadNeighbours() async {
-    _loadFavorite();
+    unawaited(_loadFavorite());
     final results = await Future.wait([_numbers.findNext(_current), _numbers.findPrevious(_current)]);
     if (!mounted) return;
     setState(() {
@@ -54,7 +56,7 @@ class _HymnReaderSheetState extends State<HymnReaderSheet> with FontSizeAdjustme
 
   void _show(HymnsNumber? hymn) {
     if (hymn == null) return;
-    _numbers.updateLastAccessed(hymn.id);
+    unawaited(_numbers.updateLastAccessed(hymn.id));
     setState(() {
       _current = hymn;
       _isFavorite = hymn.isFavorite;
@@ -62,7 +64,7 @@ class _HymnReaderSheetState extends State<HymnReaderSheet> with FontSizeAdjustme
       _next = null;
       _previous = null;
     });
-    _loadNeighbours();
+    unawaited(_loadNeighbours());
   }
 
   Future<void> _toggleFavorite() async {
@@ -115,19 +117,23 @@ class _HymnReaderSheetState extends State<HymnReaderSheet> with FontSizeAdjustme
       hasNext: next != null,
       onPrevious: () => _show(_previous),
       onNext: () => _show(_next),
-      nextLabel: next == null ? 'Próximo' : 'Próximo: Hino ${next.num}',
       body: Column(
         children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(20, 6, 20, 4),
-            child: ReaderTabs(
-              labels: const ['Letra', 'Partitura'],
-              selected: _tab,
-              onSelected: (i) => setState(() {
-                _tab = i;
-                if (i == 1) _scoreOpened = true;
-              }),
-            ),
+          // Em ecrã inteiro fica só o conteúdo do separador escolhido.
+          Builder(
+            builder: (context) => ReaderFullscreen.of(context)
+                ? const SizedBox.shrink()
+                : Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 6, 20, 4),
+                    child: ReaderTabs(
+                      labels: const ['Letra', 'Partitura'],
+                      selected: _tab,
+                      onSelected: (i) => setState(() {
+                        _tab = i;
+                        if (i == 1) _scoreOpened = true;
+                      }),
+                    ),
+                  ),
           ),
           Expanded(
             child: IndexedStack(

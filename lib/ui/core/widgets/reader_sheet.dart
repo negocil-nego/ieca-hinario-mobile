@@ -1,19 +1,42 @@
+import 'dart:async';
+
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile/_import.dart';
 
-/// Abre um ecrã de leitura em ecrã inteiro.
+/// Abre um ecrã de leitura em painel. O painel ocupa o ecrã todo (o próprio
+/// [ReaderSheet] desenha o fundo e deixa a faixa de cima livre), para poder
+/// passar a ecrã inteiro sem fechar e voltar a abrir.
 Future<void> openReader(BuildContext context, Widget sheet) {
   return showModalBottomSheet(
     context: context,
     isScrollControlled: true,
-    useSafeArea: true,
-    constraints: BoxConstraints(maxWidth: double.infinity, maxHeight: MediaQuery.sizeOf(context).height),
+    backgroundColor: Colors.transparent,
+    elevation: 0,
+    shape: const RoundedRectangleBorder(),
     builder: (_) => sheet,
   );
 }
 
+/// Diz aos widgets dentro da leitura se está em ecrã inteiro (por exemplo, para
+/// esconder os separadores e mostrar só o conteúdo).
+class ReaderFullscreen extends InheritedWidget {
+  final bool enabled;
+
+  const ReaderFullscreen({super.key, required this.enabled, required super.child});
+
+  static bool of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<ReaderFullscreen>()?.enabled ?? false;
+
+  @override
+  bool updateShouldNotify(ReaderFullscreen oldWidget) => enabled != oldWidget.enabled;
+}
+
 /// Estrutura comum da leitura: cabeçalho, ferramentas, texto e navegação.
-class ReaderSheet extends StatelessWidget {
+///
+/// O botão de ecrã inteiro esconde tudo menos o conteúdo (e a barra de estado);
+/// um botão pequeno no canto volta ao normal.
+class ReaderSheet extends StatefulWidget {
   final String title;
   final String? subtitle;
   final bool isFavorite;
@@ -27,7 +50,6 @@ class ReaderSheet extends StatelessWidget {
   final bool hasNext;
   final VoidCallback onPrevious;
   final VoidCallback onNext;
-  final String nextLabel;
 
   const ReaderSheet({
     super.key,
@@ -44,15 +66,37 @@ class ReaderSheet extends StatelessWidget {
     required this.hasNext,
     required this.onPrevious,
     required this.onNext,
-    this.nextLabel = 'Próximo',
   });
 
   @override
+  State<ReaderSheet> createState() => _ReaderSheetState();
+}
+
+class _ReaderSheetState extends State<ReaderSheet> {
+  bool _fullscreen = false;
+
+  void _setFullscreen(bool value) {
+    if (value == _fullscreen) return;
+    setState(() => _fullscreen = value);
+    unawaited(SystemChrome.setEnabledSystemUIMode(value ? SystemUiMode.immersiveSticky : SystemUiMode.edgeToEdge));
+  }
+
+  @override
+  void dispose() {
+    if (_fullscreen) unawaited(SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge));
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return SafeArea(
-      top: false,
-      child: Column(
-        children: [
+    final full = _fullscreen;
+    // O painel tira o espaço de cima ao MediaQuery; lê-se a barra de estado da própria vista.
+    final topInset = MediaQueryData.fromView(View.of(context)).viewPadding.top;
+    const radius = Radius.circular(28);
+
+    final content = Column(
+      children: [
+        if (!full) ...[
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
             child: Row(
@@ -63,15 +107,15 @@ class ReaderSheet extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      if (subtitle != null && subtitle!.isNotEmpty)
+                      if (widget.subtitle != null && widget.subtitle!.isNotEmpty)
                         Text(
-                          subtitle!,
+                          widget.subtitle!,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(fontSize: 12, color: AppColors.inkMuted),
                         ),
                       Text(
-                        title,
+                        widget.title,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w700, color: AppColors.ink),
@@ -81,10 +125,10 @@ class ReaderSheet extends StatelessWidget {
                 ),
                 const SizedBox(width: 12),
                 RoundIconButton(
-                  icon: isFavorite ? AppIcon.favorite : AppIcon.favoriteBorder,
-                  tooltip: isFavorite ? 'Remover dos favoritos' : 'Adicionar aos favoritos',
+                  icon: widget.isFavorite ? AppIcon.favorite : AppIcon.favoriteBorder,
+                  tooltip: widget.isFavorite ? 'Remover dos favoritos' : 'Adicionar aos favoritos',
                   highlighted: true,
-                  onPressed: onFavorite,
+                  onPressed: widget.onFavorite,
                 ),
               ],
             ),
@@ -93,15 +137,23 @@ class ReaderSheet extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(20, 14, 20, 6),
             child: Row(
               children: [
-                _FontSizeControl(onDecrease: onDecreaseFont, onIncrease: onIncreaseFont),
+                _FontSizeControl(onDecrease: widget.onDecreaseFont, onIncrease: widget.onIncreaseFont),
                 const Spacer(),
-                if (onCopy != null) ...[
+                RoundIconButton(
+                  icon: Icons.fullscreen_rounded,
+                  tooltip: 'Ecrã inteiro',
+                  size: 40,
+                  iconColor: AppColors.inkMuted,
+                  onPressed: () => _setFullscreen(true),
+                ),
+                const SizedBox(width: 8),
+                if (widget.onCopy != null) ...[
                   RoundIconButton(
                     icon: AppIcon.copy,
                     tooltip: 'Copiar tudo',
                     size: 40,
                     iconColor: AppColors.inkMuted,
-                    onPressed: onCopy,
+                    onPressed: widget.onCopy,
                   ),
                   const SizedBox(width: 8),
                 ],
@@ -110,7 +162,7 @@ class ReaderSheet extends StatelessWidget {
                   tooltip: 'Partilhar',
                   size: 40,
                   iconColor: AppColors.inkMuted,
-                  onPressed: onShare,
+                  onPressed: widget.onShare,
                 ),
                 const SizedBox(width: 8),
                 RoundIconButton(
@@ -128,15 +180,97 @@ class ReaderSheet extends StatelessWidget {
               ],
             ),
           ),
-          Expanded(child: body),
-          ContentNavButtons(
-            hasPrevious: hasPrevious,
-            hasNext: hasNext,
-            onPrevious: onPrevious,
-            onNext: onNext,
-            nextLabel: nextLabel,
-          ),
         ],
+        Expanded(child: widget.body),
+        if (!full)
+          ContentNavButtons(
+            hasPrevious: widget.hasPrevious,
+            hasNext: widget.hasNext,
+            onPrevious: widget.onPrevious,
+            onNext: widget.onNext,
+          ),
+      ],
+    );
+
+    return PopScope(
+      // Em ecrã inteiro, o "voltar" sai do ecrã inteiro em vez de fechar a leitura.
+      canPop: !full,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _setFullscreen(false);
+      },
+      child: ReaderFullscreen(
+        enabled: full,
+        child: Column(
+          children: [
+            // Faixa de cima transparente (como antes): tocar nela fecha a leitura.
+            GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () => Navigator.of(context).maybePop(),
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 250),
+                curve: Curves.easeOutCubic,
+                height: full ? 0 : topInset,
+              ),
+            ),
+            Expanded(
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 250),
+                curve: Curves.easeOutCubic,
+                clipBehavior: Clip.antiAlias,
+                decoration: BoxDecoration(
+                  color: AppColors.background,
+                  borderRadius: full ? BorderRadius.zero : const BorderRadius.vertical(top: radius),
+                ),
+                // Em ecrã inteiro o conteúdo fica abaixo da ilha/entalhe do ecrã.
+                padding: EdgeInsets.only(top: full ? topInset : 0),
+                child: SafeArea(
+                  top: false,
+                  child: Stack(
+                    children: [
+                      // Em ecrã inteiro deixa uma faixa no topo para o botão de sair não tapar o texto.
+                      Positioned.fill(top: full ? 52 : 0, child: content),
+                      if (full)
+                        Positioned(
+                          top: 6,
+                          right: 16,
+                          child: _ExitFullscreenButton(onPressed: () => _setFullscreen(false)),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Botão discreto, por cima do conteúdo, para sair do ecrã inteiro.
+class _ExitFullscreenButton extends StatelessWidget {
+  final VoidCallback onPressed;
+
+  const _ExitFullscreenButton({required this.onPressed});
+
+  @override
+  Widget build(BuildContext context) {
+    return Tooltip(
+      message: 'Sair do ecrã inteiro',
+      child: Material(
+        color: AppColors.background.withValues(alpha: 0.92),
+        shape: const CircleBorder(side: BorderSide(color: AppColors.border)),
+        elevation: 2,
+        shadowColor: AppColors.shadow,
+        child: InkWell(
+          customBorder: const CircleBorder(),
+          onTap: onPressed,
+          child: const SizedBox(
+            width: 40,
+            height: 40,
+            child: Icon(Icons.fullscreen_exit_rounded, size: 22, color: AppColors.inkSoft),
+          ),
+        ),
       ),
     );
   }
@@ -168,7 +302,7 @@ class _FontSizeControl extends StatelessWidget {
       ),
     );
 
-    return Container(
+    return DecoratedBox(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(20),
         border: Border.all(color: AppColors.border),

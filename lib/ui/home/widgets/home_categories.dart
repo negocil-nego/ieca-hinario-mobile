@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mobile/_import.dart';
 import 'package:provider/provider.dart';
 
-/// Totais por tipo, que também servem de atalho para cada aba.
+/// Totais por tipo, numa grelha 2x2, que também servem de atalho para cada aba.
 class HomeCategories extends StatefulWidget {
   const HomeCategories({super.key});
 
@@ -33,15 +33,18 @@ class _HomeCategoriesState extends State<HomeCategories> {
       builder: (context, snapshot) {
         final c = snapshot.data;
         String n(int i) => c == null ? '–' : '${c[i]}';
-        return Row(
+        Widget row(Widget a, Widget b) => Row(children: [a, const SizedBox(width: 10), b]);
+        return Column(
           children: [
-            _Tile(icon: AppIcon.musicNote, count: n(0), label: 'Hinos', onTap: nav.navToHymn),
-            const SizedBox(width: 10),
-            _Tile(icon: AppIcon.description, count: n(1), label: 'Litanias', onTap: nav.navToLitany),
-            const SizedBox(width: 10),
-            _Tile(icon: AppIcon.book, count: n(2), label: 'Salmos', onTap: nav.navToPsalm),
-            const SizedBox(width: 10),
-            _Tile(icon: AppIcon.mic, count: n(3), label: 'Invocações', onTap: nav.navToInvocation),
+            row(
+              _Tile(icon: AppIcon.musicNote, count: n(0), label: 'Hinos', onTap: nav.navToHymn),
+              _Tile(icon: AppIcon.description, count: n(1), label: 'Litanias', onTap: nav.navToLitany),
+            ),
+            const SizedBox(height: 10),
+            row(
+              _Tile(icon: AppIcon.book, count: n(2), label: 'Salmos', onTap: nav.navToPsalm),
+              _Tile(icon: AppIcon.mic, count: n(3), label: 'Invocações', onTap: nav.navToInvocation),
+            ),
           ],
         );
       },
@@ -67,22 +70,34 @@ class _Tile extends StatelessWidget {
           borderRadius: BorderRadius.circular(18),
           onTap: onTap,
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(4, 14, 4, 12),
-            child: Column(
+            padding: const EdgeInsets.fromLTRB(12, 12, 10, 12),
+            child: Row(
               children: [
                 Container(
-                  width: 38,
-                  height: 38,
+                  width: 42,
+                  height: 42,
                   decoration: const BoxDecoration(color: AppColors.background, shape: BoxShape.circle),
-                  child: Icon(icon, size: 18, color: AppColors.primary),
+                  child: Icon(icon, size: 20, color: AppColors.primary),
                 ),
-                const SizedBox(height: 8),
-                Text(count, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: AppColors.ink)),
-                const SizedBox(height: 2),
-                FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Text(label, style: const TextStyle(fontSize: 11, color: AppColors.inkMuted)),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        count,
+                        style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: AppColors.ink),
+                      ),
+                      Text(
+                        label,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontSize: 12, color: AppColors.inkMuted),
+                      ),
+                    ],
+                  ),
                 ),
+                const Icon(AppIcon.chevronRight, size: 18, color: AppColors.inkFaint),
               ],
             ),
           ),

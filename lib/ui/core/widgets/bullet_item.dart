@@ -16,10 +16,7 @@ class BulletItem extends StatelessWidget {
           margin: const EdgeInsets.only(top: 6),
           width: 8,
           height: 8,
-          decoration: const BoxDecoration(
-            color: AppColors.primary,
-            shape: BoxShape.circle,
-          ),
+          decoration: const BoxDecoration(color: AppColors.primary, shape: BoxShape.circle),
         ),
         const SizedBox(width: 12),
         Expanded(
@@ -28,21 +25,10 @@ class BulletItem extends StatelessWidget {
             children: [
               Text(
                 title,
-                style: const TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w600,
-                  color: Color(0xFF1A1A1A),
-                ),
+                style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: AppColors.ink),
               ),
               const SizedBox(height: 4),
-              Text(
-                description,
-                style: TextStyle(
-                  fontSize: 13,
-                  color: Colors.grey.shade600,
-                  height: 1.4,
-                ),
-              ),
+              Text(description, style: const TextStyle(fontSize: 13, color: AppColors.inkMuted, height: 1.4)),
             ],
           ),
         ),

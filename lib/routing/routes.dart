@@ -1,5 +1,5 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mobile/_import.dart';
 
 final class Routes {
@@ -23,12 +23,12 @@ final GoRouter router = GoRouter(
           key: state.pageKey,
           child: const AppShell(),
           transitionDuration: const Duration(milliseconds: 450),
-          transitionsBuilder: (context, animation, secondaryAnimation, child) =>
-              FadeTransition(opacity: CurvedAnimation(parent: animation, curve: Curves.easeOut), child: child),
+          transitionsBuilder: (context, animation, secondaryAnimation, child) => FadeTransition(
+            opacity: CurvedAnimation(parent: animation, curve: Curves.easeOut),
+            child: child,
+          ),
         );
       },
-      routes: <RouteBase>[
-      ],
     ),
   ],
 );

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile/_import.dart';
 import 'package:provider/provider.dart';
@@ -23,7 +25,7 @@ class _HymnScreenState extends State<HymnScreen> {
     if (!mounted) return;
     result.when(
       ok: (hymn) {
-        if (hymn != null) openHymnReader(context, hymn);
+        if (hymn != null) unawaited(openHymnReader(context, hymn));
       },
       error: (_) {},
     );

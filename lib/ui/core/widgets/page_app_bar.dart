@@ -26,10 +26,16 @@ class PageAppBar extends StatelessWidget implements PreferredSizeWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(title, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: AppColors.ink)),
+                Text(
+                  title,
+                  style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: AppColors.ink),
+                ),
                 if (subtitle != null) ...[
                   const SizedBox(height: 3),
-                  Text(subtitle!, style: const TextStyle(fontSize: 12, color: AppColors.inkMuted, fontWeight: FontWeight.w500)),
+                  Text(
+                    subtitle!,
+                    style: const TextStyle(fontSize: 12, color: AppColors.inkMuted, fontWeight: FontWeight.w500),
+                  ),
                 ],
               ],
             ),
@@ -40,11 +46,8 @@ class PageAppBar extends StatelessWidget implements PreferredSizeWidget {
         const SectionSelector(),
         const SizedBox(width: 8),
         Builder(
-          builder: (context) => RoundIconButton(
-            icon: AppIcon.menu,
-            tooltip: 'Menu',
-            onPressed: () => Scaffold.of(context).openDrawer(),
-          ),
+          builder: (context) =>
+              RoundIconButton(icon: AppIcon.menu, tooltip: 'Menu', onPressed: () => Scaffold.of(context).openDrawer()),
         ),
         const SizedBox(width: 16),
       ],

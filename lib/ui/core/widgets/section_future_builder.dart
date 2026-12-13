@@ -8,13 +8,7 @@ class SectionFutureBuilder<T> extends StatelessWidget {
   final Widget Function(BuildContext, List<T>) builder;
   final Widget? empty;
 
-  const SectionFutureBuilder({
-    super.key,
-    required this.future,
-    this.keyValue,
-    required this.builder,
-    this.empty,
-  });
+  const SectionFutureBuilder({super.key, required this.future, this.keyValue, required this.builder, this.empty});
 
   @override
   Widget build(BuildContext context) {
@@ -29,7 +23,7 @@ class SectionFutureBuilder<T> extends StatelessWidget {
         if (result == null) return empty ?? const EmptyState();
         return result.when(
           ok: (data) => data.isEmpty ? (empty ?? const EmptyState()) : builder(context, data),
-          error: (error) => EmptyState(
+          error: (error) => const EmptyState(
             title: 'Não foi possível carregar',
             message: 'Verifique a ligação e tente de novo.',
             icon: AppIcon.error,
@@ -67,13 +61,17 @@ class EmptyState extends StatelessWidget {
             child: Icon(icon, color: AppColors.primary, size: 28),
           ),
           const SizedBox(height: 16),
-          Text(title,
-              textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: AppColors.ink)),
+          Text(
+            title,
+            textAlign: TextAlign.center,
+            style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: AppColors.ink),
+          ),
           const SizedBox(height: 6),
-          Text(message,
-              textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 14, height: 1.5, color: AppColors.inkMuted)),
+          Text(
+            message,
+            textAlign: TextAlign.center,
+            style: const TextStyle(fontSize: 14, height: 1.5, color: AppColors.inkMuted),
+          ),
         ],
       ),
     );

@@ -7,12 +7,7 @@ class ContentTabScreen extends StatelessWidget {
   final Widget favouritesTab;
   final Widget? additionalTab;
 
-  const ContentTabScreen({
-    super.key,
-    required this.normalTab,
-    required this.favouritesTab,
-    this.additionalTab,
-  });
+  const ContentTabScreen({super.key, required this.normalTab, required this.favouritesTab, this.additionalTab});
 
   @override
   Widget build(BuildContext context) {
@@ -23,11 +18,7 @@ class ContentTabScreen extends StatelessWidget {
         children: [
           SegmentedTabBar(tabs: ['Normal', if (hasAdditional) 'Adicionais', 'Favoritos']),
           const SizedBox(height: 12),
-          Expanded(
-            child: TabBarView(
-              children: [normalTab, ?additionalTab, favouritesTab],
-            ),
-          ),
+          Expanded(child: TabBarView(children: [normalTab, ?additionalTab, favouritesTab])),
         ],
       ),
     );

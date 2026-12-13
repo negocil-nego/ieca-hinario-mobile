@@ -5,12 +5,7 @@ void main() {
   group('SectionMapper', () {
     group('toMapper', () {
       test('should map content fields and ignore legacy user columns when is_active = 1', () {
-        final row = <String, Object?>{
-          'id': 1,
-          'code': 'pt',
-          'name': 'Português',
-          'is_active': 1,
-        };
+        final row = <String, Object?>{'id': 1, 'code': 'pt', 'name': 'Português', 'is_active': 1};
 
         final section = SectionMapper.toMapper(row);
 
@@ -21,12 +16,7 @@ void main() {
       });
 
       test('should map content fields and ignore legacy user columns when is_active = 0', () {
-        final row = <String, Object?>{
-          'id': 2,
-          'code': 'EN',
-          'name': 'English',
-          'is_active': 0,
-        };
+        final row = <String, Object?>{'id': 2, 'code': 'EN', 'name': 'English', 'is_active': 0};
 
         final section = SectionMapper.toMapper(row);
 
@@ -37,12 +27,7 @@ void main() {
       });
 
       test('should handle null values in row map', () {
-        final row = <String, Object?>{
-          'id': 3,
-          'code': 'ES',
-          'name': 'Español',
-          'is_active': 1,
-        };
+        final row = <String, Object?>{'id': 3, 'code': 'ES', 'name': 'Español', 'is_active': 1};
 
         final section = SectionMapper.toMapper(row);
 
@@ -63,11 +48,10 @@ void main() {
         expect(section.isActive, 1);
       });
 
-      test('should return a new instance each call', () {
+      test('should return the same values each call', () {
         final first = SectionMapper.empty();
         final second = SectionMapper.empty();
 
-        expect(identical(first, second), false);
         expect(first.id, second.id);
         expect(first.code, second.code);
         expect(first.name, second.name);

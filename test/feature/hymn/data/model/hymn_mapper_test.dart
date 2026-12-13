@@ -5,12 +5,7 @@ void main() {
   group('HymnGroupMapper', () {
     test('toMapper maps all fields correctly', () {
       final section = SectionMapper.empty();
-      final row = <String, Object?>{
-        'id': 1,
-        'name': 'Louvor',
-        'beginning': 1,
-        'finished': 50,
-      };
+      final row = <String, Object?>{'id': 1, 'name': 'Louvor', 'beginning': 1, 'finished': 50};
 
       final result = HymnGroupMapper.toMapper(row, section);
 
@@ -84,9 +79,15 @@ void main() {
     test('toMapper handles is_favorite = 0', () {
       final group = HymnGroupMapper.empty();
       final row = <String, Object?>{
-        'id': 1, 'num': 1, 'code': '001', 'label': 'Hino 1',
-        'type': 'NORMAL', 'hymns_group_id': 1,
-        'last_accessed_at': null, 'is_favorite': 0, 'access_count': 0,
+        'id': 1,
+        'num': 1,
+        'code': '001',
+        'label': 'Hino 1',
+        'type': 'NORMAL',
+        'hymns_group_id': 1,
+        'last_accessed_at': null,
+        'is_favorite': 0,
+        'access_count': 0,
       };
 
       final result = HymnNumberMapper.toMapper(row, group);
@@ -97,9 +98,15 @@ void main() {
     test('toMapper handles is_favorite = 1', () {
       final group = HymnGroupMapper.empty();
       final row = <String, Object?>{
-        'id': 1, 'num': 1, 'code': '001', 'label': 'Hino 1',
-        'type': 'NORMAL', 'hymns_group_id': 1,
-        'last_accessed_at': null, 'is_favorite': 1, 'access_count': 0,
+        'id': 1,
+        'num': 1,
+        'code': '001',
+        'label': 'Hino 1',
+        'type': 'NORMAL',
+        'hymns_group_id': 1,
+        'last_accessed_at': null,
+        'is_favorite': 1,
+        'access_count': 0,
       };
 
       final result = HymnNumberMapper.toMapper(row, group);
@@ -110,9 +117,15 @@ void main() {
     test('toMapper handles access_count = 0', () {
       final group = HymnGroupMapper.empty();
       final row = <String, Object?>{
-        'id': 1, 'num': 1, 'code': '001', 'label': 'Hino 1',
-        'type': 'NORMAL', 'hymns_group_id': 1,
-        'last_accessed_at': null, 'is_favorite': 0, 'access_count': 0,
+        'id': 1,
+        'num': 1,
+        'code': '001',
+        'label': 'Hino 1',
+        'type': 'NORMAL',
+        'hymns_group_id': 1,
+        'last_accessed_at': null,
+        'is_favorite': 0,
+        'access_count': 0,
       };
 
       final result = HymnNumberMapper.toMapper(row, group);
@@ -160,8 +173,12 @@ void main() {
     test('toMapper handles type_stanza CHOIR', () {
       final hymnsNumber = HymnNumberMapper.empty();
       final row = <String, Object?>{
-        'id': 2, 'position': 2, 'content': 'Choir content',
-        'type_stanza': 'CHOIR', 'lang': 'PT', 'hymns_number_id': 1,
+        'id': 2,
+        'position': 2,
+        'content': 'Choir content',
+        'type_stanza': 'CHOIR',
+        'lang': 'PT',
+        'hymns_number_id': 1,
       };
 
       final result = HymnContentMapper.toMapper(row, hymnsNumber);

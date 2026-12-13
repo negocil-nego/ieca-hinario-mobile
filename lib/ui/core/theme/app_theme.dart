@@ -8,10 +8,7 @@ final class AppTheme {
   static const _font = 'Comfortaa';
 
   static ThemeData get light {
-    final scheme = ColorScheme.fromSeed(
-      seedColor: AppColors.primary,
-      brightness: Brightness.light,
-    ).copyWith(
+    final scheme = ColorScheme.fromSeed(seedColor: AppColors.primary).copyWith(
       primary: AppColors.primary,
       onPrimary: Colors.white,
       primaryContainer: AppColors.primarySoft,
@@ -58,10 +55,7 @@ final class AppTheme {
         surfaceTintColor: Colors.transparent,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
       ),
-      drawerTheme: const DrawerThemeData(
-        backgroundColor: AppColors.background,
-        surfaceTintColor: Colors.transparent,
-      ),
+      drawerTheme: const DrawerThemeData(backgroundColor: AppColors.background, surfaceTintColor: Colors.transparent),
       listTileTheme: const ListTileThemeData(iconColor: AppColors.inkMuted, textColor: AppColors.ink),
       snackBarTheme: SnackBarThemeData(
         backgroundColor: AppColors.ink,
@@ -121,7 +115,7 @@ final class AppTheme {
         indicator: BoxDecoration(
           color: AppColors.background,
           borderRadius: BorderRadius.circular(10),
-          boxShadow: const [BoxShadow(color: Color(0x141F1A1C), blurRadius: 4, offset: Offset(0, 1))],
+          boxShadow: const [BoxShadow(color: AppColors.shadow, blurRadius: 4, offset: Offset(0, 1))],
         ),
         overlayColor: WidgetStateProperty.all(Colors.transparent),
       ),

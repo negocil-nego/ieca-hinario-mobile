@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter_native_splash/flutter_native_splash.dart';
@@ -36,6 +37,7 @@ const String _shieldAsset = '$_dir/logo_shield.png';
 const _body = _Layer('$_dir/dove_body.png', Rect.fromLTRB(53, 155, 350, 395));
 const _wingNear = _Layer('$_dir/dove_wing_near.png', Rect.fromLTRB(27, 250, 190.5, 356.5), Offset(160, 312));
 const _wingFar = _Layer('$_dir/dove_wing_far.png', Rect.fromLTRB(192.5, 138, 273, 268.5), Offset(228, 250));
+
 /// Centro aproximado da pomba, usado para rodar e escalar a ave inteira.
 const Offset _doveCenter = Offset(200, 275);
 
@@ -51,7 +53,7 @@ class _AnimatedSplashScreenState extends State<AnimatedSplashScreen> with Single
     super.didChangeDependencies();
     if (_started) return;
     _started = true;
-    _start();
+    unawaited(_start());
   }
 
   Future<void> _start() async {

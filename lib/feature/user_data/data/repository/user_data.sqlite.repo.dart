@@ -46,8 +46,7 @@ class UserDataSqliteRepo implements IUserDataRepo {
   Future<List<int>> favoriteIds(ContentKind kind) => _ids(kind, 'is_favorite = 1', 'item_id ASC');
 
   @override
-  Future<List<int>> recentIds(ContentKind kind) =>
-      _ids(kind, 'last_accessed_at IS NOT NULL', 'last_accessed_at DESC');
+  Future<List<int>> recentIds(ContentKind kind) => _ids(kind, 'last_accessed_at IS NOT NULL', 'last_accessed_at DESC');
 
   @override
   Future<List<int>> mostAccessedIds(ContentKind kind) =>
@@ -89,7 +88,6 @@ class UserDataSqliteRepo implements IUserDataRepo {
   @override
   Future<void> setPref(String key, String value) async {
     final db = await UserDatabase.open();
-    await db.insert(UserDatabase.prefTable, {'key': key, 'value': value},
-        conflictAlgorithm: ConflictAlgorithm.replace);
+    await db.insert(UserDatabase.prefTable, {'key': key, 'value': value}, conflictAlgorithm: ConflictAlgorithm.replace);
   }
 }

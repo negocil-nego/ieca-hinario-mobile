@@ -1,10 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:mobile/_import.dart';
 
 /// Secção ativa partilhada pela app.
 class SectionProvider with ChangeNotifier {
   SectionProvider({SectionService? service}) : _service = service ?? SectionService() {
-    load();
+    unawaited(load());
   }
 
   final SectionService _service;

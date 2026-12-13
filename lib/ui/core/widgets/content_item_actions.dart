@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile/_import.dart';
@@ -10,7 +12,7 @@ class ContentItemActions extends StatelessWidget {
   const ContentItemActions({super.key, required this.text});
 
   static void copy(BuildContext context, String text) {
-    Clipboard.setData(ClipboardData(text: text));
+    unawaited(Clipboard.setData(ClipboardData(text: text)));
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(const SnackBar(content: Text('Texto copiado'), duration: Duration(seconds: 2)));

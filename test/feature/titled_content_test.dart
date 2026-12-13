@@ -5,15 +5,15 @@ import '../helpers/database_helper.dart';
 
 /// Os três tipos "título + conteúdo" partilham o mesmo comportamento.
 void main() {
-  final adapters = <String, TitledAdapter Function()>{
-    'Invocações': () => InvocationAdapter(service: InvocationService(repo: InvocationSqliteRepo())),
-    'Litanias': () => LitanyAdapter(service: LitanyService(repo: LitanySqliteRepo())),
-    'Salmos': () => PsalmAdapter(service: PsalmService(repo: PsalmSqliteRepo())),
+  final adapters = <String, TitledAdapter<Object, Object> Function()>{
+    'Invocações': () => InvocationAdapter(service: InvocationService(repo: const InvocationSqliteRepo())),
+    'Litanias': () => LitanyAdapter(service: LitanyService(repo: const LitanySqliteRepo())),
+    'Salmos': () => PsalmAdapter(service: PsalmService(repo: const PsalmSqliteRepo())),
   };
 
   for (final MapEntry(key: name, value: create) in adapters.entries) {
     group(name, () {
-      late TitledAdapter a;
+      late TitledAdapter<Object, Object> a;
 
       setUp(() async {
         await setUpTestDatabases();
@@ -46,7 +46,7 @@ void main() {
       test('próximo e anterior', () async {
         final list = ok(await a.findBySection(pt));
         final next = (await a.findNext(list[0])).when(ok: (v) => v, error: (e) => fail('$e'));
-        expect(a.nameOf(next), 'Do Advento');
+        expect(a.nameOf(next!), 'Do Advento');
         final prev = (await a.findPrevious(list[0])).when(ok: (v) => v, error: (e) => fail('$e'));
         expect(prev, isNull);
         final last = (await a.findNext(list[2])).when(ok: (v) => v, error: (e) => fail('$e'));

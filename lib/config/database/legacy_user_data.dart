@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:sqflite/sqflite.dart';
 
 import 'user_database.dart';
@@ -43,16 +44,21 @@ final class LegacyUserData {
         }
         final active = await legacy!.query('tb_sections', columns: ['code'], where: 'is_active = 1', limit: 1);
         if (active.isNotEmpty) {
-          await txn.insert(UserDatabase.prefTable, {'key': 'section_code', 'value': active.first['code']},
-              conflictAlgorithm: ConflictAlgorithm.replace);
+          await txn.insert(UserDatabase.prefTable, {
+            'key': 'section_code',
+            'value': active.first['code'],
+          }, conflictAlgorithm: ConflictAlgorithm.replace);
         }
       });
-    } catch (_) {
+    } on DatabaseException catch (e) {
       // Ficheiro antigo sem as colunas esperadas: nada a importar.
+      debugPrint('Dados antigos não importados: $e');
     } finally {
       await legacy?.close();
     }
-    await userDb.insert(UserDatabase.prefTable, {'key': _doneKey, 'value': '1'},
-        conflictAlgorithm: ConflictAlgorithm.replace);
+    await userDb.insert(UserDatabase.prefTable, {
+      'key': _doneKey,
+      'value': '1',
+    }, conflictAlgorithm: ConflictAlgorithm.replace);
   }
 }

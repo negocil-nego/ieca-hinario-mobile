@@ -3,8 +3,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mobile/_import.dart';
 
 void main() {
-  Future<void> pump(WidgetTester tester, Widget child) =>
-      tester.pumpWidget(MaterialApp(theme: AppTheme.light, home: Scaffold(body: child)));
+  Future<void> pump(WidgetTester tester, Widget child) => tester.pumpWidget(
+    MaterialApp(
+      theme: AppTheme.light,
+      home: Scaffold(body: child),
+    ),
+  );
 
   testWidgets('botões desativados sem anterior nem próximo', (tester) async {
     await pump(tester, const ContentNavButtons());
@@ -19,11 +23,11 @@ void main() {
     expect(called, isTrue);
   });
 
-  testWidgets('Próximo mostra o rótulo e chama onNext', (tester) async {
+  testWidgets('Próximo mostra só "Próximo" e chama onNext', (tester) async {
     var called = false;
-    await pump(tester, ContentNavButtons(hasNext: true, nextLabel: 'Próximo: Hino 2', onNext: () => called = true));
-    expect(find.text('Próximo: Hino 2'), findsOneWidget);
-    await tester.tap(find.text('Próximo: Hino 2'));
+    await pump(tester, ContentNavButtons(hasNext: true, onNext: () => called = true));
+    expect(find.text('Próximo'), findsOneWidget);
+    await tester.tap(find.text('Próximo'));
     expect(called, isTrue);
   });
 }

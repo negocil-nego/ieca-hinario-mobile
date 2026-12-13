@@ -1,13 +1,14 @@
 import 'package:mobile/_import.dart';
 
 /// Acesso ao conteúdo (SQLite ou Supabase). Favoritos e histórico ficam em [IUserDataRepo].
-abstract class IPsalmRepo {
-  Future<Result<List<PsalmsTitle>>> findBySection(Section section);
-  Future<Result<List<PsalmsTitle>>> findByIds(Section section, List<int> ids);
-  Future<Result<List<PsalmsTitle>>> search(String search, Section section);
-  Future<Result<PsalmsTitle?>> findNext(PsalmsTitle current);
-  Future<Result<PsalmsTitle?>> findPrevious(PsalmsTitle current);
-  Future<Result<List<PsalmsContent>>> findContents(PsalmsTitle title);
-  Future<Result<PsalmsContent>> findFirstContent(PsalmsTitle title);
-  Future<int> countBySection(Section section);
-}
+typedef IPsalmRepo = ITitledRepo<PsalmsTitle, PsalmsContent>;
+
+/// Tabelas e conversões, partilhadas pelas duas implementações.
+const psalmTables = TitledTables<PsalmsTitle, PsalmsContent>(
+  titles: 'tb_psalms_title',
+  contents: 'tb_psalms_content',
+  foreignKey: 'psalms_title_id',
+  contentOrder: 'position',
+  title: PsalmsMapper.toMapper,
+  content: PsalmsContentMapper.toMapper,
+);

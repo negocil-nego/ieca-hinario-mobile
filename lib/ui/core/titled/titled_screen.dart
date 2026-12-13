@@ -57,7 +57,7 @@ class _TitledScreenState<T, C> extends State<TitledScreen<T, C>> {
                   favouritesTab: _TitledList<T, C>(
                     adapter: adapter,
                     fetch: adapter.findFavourites,
-                    empty: EmptyState(
+                    empty: const EmptyState(
                       title: 'Sem favoritos',
                       message: 'Toque no coração de um item para o guardar aqui.',
                       icon: AppIcon.favoriteBorder,

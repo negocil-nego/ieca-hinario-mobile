@@ -1,12 +1,7 @@
+import 'package:flutter/foundation.dart';
 import 'package:mobile/_import.dart';
 
-Future<Result<R>> _run<R>(Future<R> Function() body) async {
-  try {
-    return Result.ok(await body());
-  } catch (e) {
-    return Result.error(Exception(e.toString()));
-  }
-}
+Future<Result<R>> _run<R>(Future<R> Function() body) => Result.guard(body, label: 'hinos (sqlite)');
 
 String _marks(int n) => List.filled(n, '?').join(',');
 
@@ -107,7 +102,8 @@ class HymnNumberSqliteRepo implements IHymnNumberRepo {
         [section.id, HymnNumberType.normal],
       );
       return (rows.first['cnt'] as int?) ?? 0;
-    } catch (_) {
+    } on Exception catch (e) {
+      debugPrint('Contagem de hinos falhou: $e');
       return 0;
     }
   }

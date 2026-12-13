@@ -43,16 +43,17 @@ class PageListTile extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(title,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: AppColors.ink)),
+                    Text(
+                      title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: AppColors.ink),
+                    ),
                     if (subtitle != null && subtitle!.isNotEmpty) ...[
                       const SizedBox(height: 4),
                       HighlightText(
                         text: subtitle!,
                         query: highlightQuery,
-                        maxLines: 2,
                         style: const TextStyle(fontSize: 13, height: 1.4, color: AppColors.inkMuted),
                       ),
                     ],
@@ -91,8 +92,10 @@ class NumberBadge extends StatelessWidget {
       height: size,
       alignment: Alignment.center,
       decoration: BoxDecoration(color: AppColors.primarySoft, borderRadius: BorderRadius.circular(12)),
-      child: Text('$number',
-          style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.primary)),
+      child: Text(
+        '$number',
+        style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.primary),
+      ),
     );
   }
 }
@@ -119,14 +122,20 @@ class HighlightText extends StatelessWidget {
     var idx = lower.indexOf(qLower);
     while (idx != -1) {
       if (idx > start) spans.add(TextSpan(text: text.substring(start, idx)));
-      spans.add(TextSpan(
-        text: text.substring(idx, idx + q.length),
-        style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.w700),
-      ));
+      spans.add(
+        TextSpan(
+          text: text.substring(idx, idx + q.length),
+          style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.w700),
+        ),
+      );
       start = idx + q.length;
       idx = lower.indexOf(qLower, start);
     }
     if (start < text.length) spans.add(TextSpan(text: text.substring(start)));
-    return Text.rich(TextSpan(style: style, children: spans), maxLines: maxLines, overflow: TextOverflow.ellipsis);
+    return Text.rich(
+      TextSpan(style: style, children: spans),
+      maxLines: maxLines,
+      overflow: TextOverflow.ellipsis,
+    );
   }
 }

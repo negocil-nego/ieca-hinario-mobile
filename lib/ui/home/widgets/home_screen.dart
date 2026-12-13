@@ -11,13 +11,7 @@ class HomeScreen extends StatelessWidget {
       padding: EdgeInsets.fromLTRB(20, 8, 20, 32),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          HomeRandomCard(),
-          SizedBox(height: 18),
-          HomeCategories(),
-          SizedBox(height: 26),
-          HomeActivity(),
-        ],
+        children: [HomeRandomCard(), SizedBox(height: 18), HomeCategories(), SizedBox(height: 26), HomeActivity()],
       ),
     );
   }

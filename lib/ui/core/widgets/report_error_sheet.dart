@@ -38,17 +38,11 @@ class _ReportErrorSheetState extends State<ReportErrorSheet> {
             child: Container(
               width: 32,
               height: 4,
-              decoration: BoxDecoration(
-                color: Colors.grey.shade300,
-                borderRadius: BorderRadius.circular(2),
-              ),
+              decoration: BoxDecoration(color: AppColors.border, borderRadius: BorderRadius.circular(2)),
             ),
           ),
           const SizedBox(height: 20),
-          Text(
-            'Reportar erro',
-            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-          ),
+          const Text('Reportar erro', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
           const SizedBox(height: 16),
           ..._options.map((option) {
             final isOther = option == 'Outro';
@@ -105,14 +99,16 @@ class _ReportErrorSheetState extends State<ReportErrorSheet> {
                       Navigator.of(context).pop();
                       ScaffoldMessenger.of(context)
                         ..hideCurrentSnackBar()
-                        ..showSnackBar(SnackBar(
-                          content: Text(
-                            otherText.isNotEmpty
-                                ? 'Relatado: ${_selected.where((o) => o != 'Outro').join(', ')} — $otherText'
-                                : 'Relatado: ${_selected.join(', ')}',
+                        ..showSnackBar(
+                          SnackBar(
+                            content: Text(
+                              otherText.isNotEmpty
+                                  ? 'Relatado: ${_selected.where((o) => o != 'Outro').join(', ')} — $otherText'
+                                  : 'Relatado: ${_selected.join(', ')}',
+                            ),
+                            duration: const Duration(seconds: 3),
                           ),
-                          duration: const Duration(seconds: 3),
-                        ));
+                        );
                     },
               child: const Text('Enviar reporte'),
             ),

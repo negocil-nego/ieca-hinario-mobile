@@ -18,16 +18,46 @@ class AppShell extends StatelessWidget {
   const AppShell({super.key});
 
   static final _destinations = [
-    _Destination(NavTab.home, 'Início', 'Hinário IECA', null,
-        (c) => AppIcon.homeIcon(size: 22, color: c, strokeWidth: 1.6), const HomeScreen()),
-    _Destination(NavTab.hymn, 'Hinos', 'Hinos', 'Encontre o seu louvor',
-        (c) => AppIcon.hymnIcon(size: 22, color: c, strokeWidth: 1.6), const HymnScreen()),
-    _Destination(NavTab.litany, 'Litanias', 'Litanias', 'Leitura responsiva',
-        (c) => AppIcon.litanyIcon(size: 22, color: c, strokeWidth: 1.6), TitledScreen(adapter: LitanyAdapter())),
-    _Destination(NavTab.psalm, 'Salmos', 'Salmos', 'Leitura dos salmos',
-        (c) => AppIcon.psalmIcon(size: 22, color: c, strokeWidth: 1.6), TitledScreen(adapter: PsalmAdapter())),
-    _Destination(NavTab.invocation, 'Invocação', 'Invocações', 'Para abrir o culto',
-        (c) => AppIcon.invocationIcon(size: 22, color: c, strokeWidth: 1.6), TitledScreen(adapter: InvocationAdapter())),
+    _Destination(
+      NavTab.home,
+      'Início',
+      'Hinário IECA',
+      null,
+      (c) => AppIcon.homeIcon(size: 22, color: c, strokeWidth: 1.6),
+      const HomeScreen(),
+    ),
+    _Destination(
+      NavTab.hymn,
+      'Hinos',
+      'Hinos',
+      'Encontre o seu louvor',
+      (c) => AppIcon.hymnIcon(size: 22, color: c, strokeWidth: 1.6),
+      const HymnScreen(),
+    ),
+    _Destination(
+      NavTab.litany,
+      'Litanias',
+      'Litanias',
+      'Leitura responsiva',
+      (c) => AppIcon.litanyIcon(size: 22, color: c, strokeWidth: 1.6),
+      TitledScreen(adapter: LitanyAdapter()),
+    ),
+    _Destination(
+      NavTab.psalm,
+      'Salmos',
+      'Salmos',
+      'Leitura dos salmos',
+      (c) => AppIcon.psalmIcon(size: 22, color: c, strokeWidth: 1.6),
+      TitledScreen(adapter: PsalmAdapter()),
+    ),
+    _Destination(
+      NavTab.invocation,
+      'Invocação',
+      'Invocações',
+      'Para abrir o culto',
+      (c) => AppIcon.invocationIcon(size: 22, color: c, strokeWidth: 1.6),
+      TitledScreen(adapter: InvocationAdapter()),
+    ),
   ];
 
   @override
@@ -38,12 +68,11 @@ class AppShell extends StatelessWidget {
     return Scaffold(
       appBar: PageAppBar(title: current.title, subtitle: current.subtitle),
       drawer: const AppDrawer(),
-      body: IndexedStack(
-        index: nav.navIndex,
-        children: [for (final d in _destinations) d.screen],
-      ),
+      body: IndexedStack(index: nav.navIndex, children: [for (final d in _destinations) d.screen]),
       bottomNavigationBar: DecoratedBox(
-        decoration: const BoxDecoration(border: Border(top: BorderSide(color: AppColors.divider))),
+        decoration: const BoxDecoration(
+          border: Border(top: BorderSide(color: AppColors.divider)),
+        ),
         child: NavigationBar(
           selectedIndex: nav.navIndex,
           onDestinationSelected: (i) => nav.select(NavTab.values[i]),

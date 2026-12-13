@@ -38,14 +38,13 @@ final class ContentDatabase {
     final stored = await userDb.query(UserDatabase.prefTable, where: 'key = ?', whereArgs: [_versionPref]);
     final storedVersion = stored.isEmpty ? null : stored.first['value'] as String?;
 
-    if (!await file.exists() || storedVersion != bundledVersion) {
+    if (!file.existsSync() || storedVersion != bundledVersion) {
       await LegacyUserData.importFrom(path, userDb);
       await file.writeAsBytes(bytes, flush: true);
-      await userDb.insert(
-        UserDatabase.prefTable,
-        {'key': _versionPref, 'value': bundledVersion},
-        conflictAlgorithm: ConflictAlgorithm.replace,
-      );
+      await userDb.insert(UserDatabase.prefTable, {
+        'key': _versionPref,
+        'value': bundledVersion,
+      }, conflictAlgorithm: ConflictAlgorithm.replace);
     }
 
     return openDatabase(path, readOnly: true);

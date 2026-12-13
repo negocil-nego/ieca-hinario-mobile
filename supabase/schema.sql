@@ -28,13 +28,15 @@ create table if not exists tb_hymns_number (
   -- O nome "flie_mp3" é o que está na tabela do Supabase; a app lê esse nome.
   file_music_xml character varying,
   file_mdi character varying,
-  flie_mp3 character varying
+  flie_mp3 character varying,
+  file_music_image character varying
 );
 
 -- Para bases criadas antes destas colunas existirem.
 alter table tb_hymns_number add column if not exists file_music_xml character varying;
 alter table tb_hymns_number add column if not exists file_mdi character varying;
 alter table tb_hymns_number add column if not exists flie_mp3 character varying;
+alter table tb_hymns_number add column if not exists file_music_image character varying;
 
 create table if not exists tb_hymns_content (
   id bigint primary key,

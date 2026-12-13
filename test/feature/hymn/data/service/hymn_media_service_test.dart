@@ -31,12 +31,20 @@ void main() {
 
     test('lê file_music_xml, file_mdi e flie_mp3', () {
       final n = HymnNumberMapper.toMapper({
-        'id': 4, 'num': 4, 'code': '4', 'label': 'x', 'type': 'NORMAL',
-        'file_music_xml': 'p/4.xml', 'file_mdi': 'p/4.mid', 'flie_mp3': ' ',
+        'id': 4,
+        'num': 4,
+        'code': '4',
+        'label': 'x',
+        'type': 'NORMAL',
+        'file_music_xml': 'p/4.xml',
+        'file_mdi': 'p/4.mid',
+        'flie_mp3': ' ',
+        'file_music_image': 'p/4.jpeg',
       }, group);
       expect(n.fileMusicXml, 'p/4.xml');
       expect(n.fileMidi, 'p/4.mid');
       expect(n.fileMp3, isNull);
+      expect(n.fileMusicImage, 'p/4.jpeg');
       expect(n.hasMedia, isTrue);
     });
 
