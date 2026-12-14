@@ -92,7 +92,18 @@ Segue-as em qualquer alteração. Responde e escreve sempre em português.
   - `file_music_image`: a imagem da partitura, usada só quando não há MusicXML.
 - Cada coluna pode ter um URL completo ou um caminho `bucket/pasta/ficheiro` no Storage público do Supabase.
 - O leitor do hino tem dois separadores, **Letra** e **Partitura** (`ReaderTabs`). A partitura só carrega quando o separador é aberto.
+- Enquanto o texto carrega, a Letra e os leitores de litanias, salmos e invocações mostram o `ReaderTextSkeleton`: estrofes em cinzento e um bloco de refrão rosa suave, com brilho. Os esqueletos partilham `SkeletonShimmer` e `SkeletonBone`, de `lib/ui/core/widgets/skeleton.dart`, e as cores `AppColors.skeleton` e `AppColors.skeletonShine`.
+- **Nunca uses um círculo de carregamento** (`CircularProgressIndicator`) para conteúdo: cada ecrã tem um esqueleto com a forma do que vai aparecer.
+  - O cartão aleatório usa o `RandomCardSkeleton`.
+  - As contagens do Início mostram um bloco no lugar do número.
+  - "Continuar a ler" e as listas usam o `ListSkeleton`. É o padrão do `SectionFutureBuilder`.
+  - Os hinos usam o `HymnGroupsSkeleton` e o `HymnGridSkeleton`.
+  - A Letra e os outros leitores usam o `ReaderTextSkeleton`.
+  - A Partitura usa o `HymnScoreSkeleton`.
+
+  Só a pequena etiqueta da Partitura tem um círculo, ao lado do texto do passo.
 - O separador Partitura (`hymn_score_view.dart`) faz isto:
+  0. Enquanto carrega, mostra um esqueleto bem visível (`hymn_score_skeleton.dart`): pautas e leitor em cinzento, com um brilho animado e uma etiqueta do passo em curso. O esqueleto fica por cima da WebView até a página avisar pelo canal `AppReady` que a pauta, a imagem ou a capa já estão à vista. Se o aviso não chegar, sai ao fim de 25 s.
   1. Verifica se há internet. Se não houver, mostra "Sem internet" e o botão "Tentar de novo".
   2. Vai **sempre** buscar os ficheiros ao Supabase pelo id do hino, mesmo com `DATA_SOURCE=sqlite`. A linha local só serve de reserva se o Supabase falhar. Por isso a app tem de correr com `--dart-define-from-file=.env`; sem isso mostra "Supabase não configurado".
   3. Mostra a partitura com o aspeto de um leitor de música:
@@ -121,7 +132,7 @@ Segue-as em qualquer alteração. Responde e escreve sempre em português.
 - Nos repositórios, usa `Result.guard(...)` em vez de `try/catch` à mão, porque regista o erro e a stack trace. Não engulas erros em silêncio: um `catch` leva um tipo (`on Exception`, `on DatabaseException`) e um `debugPrint`.
 - Formata com `dart format -l 120`.
 - Mantém a organização por feature: `lib/feature/<conteúdo>/{data,ui}`, com ficheiros barrel `_import.dart`.
-- Antes de entregar, corre os comandos abaixo. Em Dezembro de 2026 estavam limpos: o analyze sem problemas e os 114 testes a passar.
+- Antes de entregar, corre os comandos abaixo. Em Dezembro de 2026 estavam limpos: o analyze sem problemas e os 117 testes a passar.
 
   ```bash
   flutter analyze

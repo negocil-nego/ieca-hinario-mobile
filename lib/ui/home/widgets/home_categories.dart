@@ -32,7 +32,7 @@ class _HomeCategoriesState extends State<HomeCategories> {
       future: _counts,
       builder: (context, snapshot) {
         final c = snapshot.data;
-        String n(int i) => c == null ? '–' : '${c[i]}';
+        String? n(int i) => c == null ? null : '${c[i]}';
         Widget row(Widget a, Widget b) => Row(children: [a, const SizedBox(width: 10), b]);
         return Column(
           children: [
@@ -54,7 +54,9 @@ class _HomeCategoriesState extends State<HomeCategories> {
 
 class _Tile extends StatelessWidget {
   final IconData icon;
-  final String count;
+
+  /// `null` enquanto carrega (mostra um bloco do esqueleto).
+  final String? count;
   final String label;
   final VoidCallback onTap;
 
@@ -84,10 +86,16 @@ class _Tile extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        count,
-                        style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: AppColors.ink),
-                      ),
+                      if (count == null)
+                        const Padding(
+                          padding: EdgeInsets.symmetric(vertical: 4),
+                          child: SkeletonShimmer(child: SkeletonBone(width: 44, height: 18)),
+                        )
+                      else
+                        Text(
+                          count!,
+                          style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: AppColors.ink),
+                        ),
                       Text(
                         label,
                         maxLines: 1,

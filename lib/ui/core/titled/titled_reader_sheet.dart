@@ -93,7 +93,7 @@ class _TitledReaderSheetState<T, C> extends State<TitledReaderSheet<T, C>> with 
         future: _contents,
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Center(child: CircularProgressIndicator());
+            return const ReaderTextSkeleton();
           }
           return snapshot.data?.when(
                 ok: (items) => items.isEmpty

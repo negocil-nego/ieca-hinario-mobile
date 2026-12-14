@@ -166,7 +166,7 @@ class _HomeActivityState extends State<HomeActivity> {
           future: _future,
           builder: (context, snapshot) {
             if (snapshot.connectionState == ConnectionState.waiting) {
-              return const SizedBox(height: 120, child: Center(child: CircularProgressIndicator()));
+              return const ListSkeleton(count: 3, bordered: false, scrollable: false);
             }
             final items = snapshot.data ?? const [];
             if (items.isEmpty) {

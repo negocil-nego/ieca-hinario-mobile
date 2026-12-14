@@ -65,7 +65,7 @@ class _HymnNumberGridState extends State<HymnNumberGrid> {
               ),
               const SizedBox(height: 10),
               if (snapshot.connectionState == ConnectionState.waiting)
-                const SizedBox(height: 60, child: Center(child: CircularProgressIndicator()))
+                const HymnGridSkeleton()
               else
                 GridView.builder(
                   shrinkWrap: true,

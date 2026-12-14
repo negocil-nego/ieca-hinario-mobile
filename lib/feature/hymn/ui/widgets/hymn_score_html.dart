@@ -165,6 +165,14 @@ const hymnNumber = (DATA.title.match(/\d+/) || [''])[0];
 // ---------- Palco: MusicXML > imagem > capa ----------
 let osmd = null;
 
+// Avisa a app de que já há algo à vista (a app tira o esqueleto).
+let readySent = false;
+function pageReady() {
+  if (readySent) return;
+  readySent = true;
+  try { AppReady.postMessage('ok'); } catch (e) {}
+}
+
 function showCover() {
   const notes = ['♪', '♫', '♩', '♬'];
   let spans = '';
@@ -175,12 +183,14 @@ function showCover() {
   c.innerHTML = '<div class="notes">' + spans + '</div><div class="disc"></div>' +
     '<div class="num">' + esc(hymnNumber) + '</div><div class="t">' + esc(DATA.subtitle || DATA.title) + '</div>';
   c.style.display = 'flex';
+  pageReady();
 }
 
 function showImage() {
   if (!DATA.img) return showCover();
   const im = $('image');
   im.onerror = () => { im.style.display = 'none'; showCover(); };
+  im.onload = pageReady;
   im.src = DATA.img;
   im.style.display = 'block';
 }
@@ -203,6 +213,7 @@ async function showScore() {
     // recalcula o zoom e volta a desenhar (o cursor reposiciona-se sozinho).
     const fit = () => { osmd.zoom = Math.max(0.5, Math.min(1, window.innerWidth / 700)); osmd.render(); };
     fit();
+    pageReady();
     let lastWidth = window.innerWidth, resizeTimer = null;
     window.addEventListener('resize', () => {
       if (window.innerWidth === lastWidth) return;

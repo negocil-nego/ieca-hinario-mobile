@@ -48,6 +48,7 @@ class _HymnGroupsTabState extends State<HymnGroupsTab> {
       child: SectionFutureBuilder<HymnsGroup>(
         keyValue: _future,
         future: _future,
+        loading: const HymnGroupsSkeleton(),
         empty: ListView(
           children: [
             favourites

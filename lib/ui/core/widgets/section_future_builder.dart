@@ -8,7 +8,17 @@ class SectionFutureBuilder<T> extends StatelessWidget {
   final Widget Function(BuildContext, List<T>) builder;
   final Widget? empty;
 
-  const SectionFutureBuilder({super.key, required this.future, this.keyValue, required this.builder, this.empty});
+  /// Esqueleto enquanto carrega; por omissão, uma lista de cartões.
+  final Widget? loading;
+
+  const SectionFutureBuilder({
+    super.key,
+    required this.future,
+    this.keyValue,
+    required this.builder,
+    this.empty,
+    this.loading,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -17,7 +27,7 @@ class SectionFutureBuilder<T> extends StatelessWidget {
       future: future,
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
-          return const SizedBox(height: 120, child: Center(child: CircularProgressIndicator()));
+          return loading ?? const ListSkeleton();
         }
         final result = snapshot.data;
         if (result == null) return empty ?? const EmptyState();

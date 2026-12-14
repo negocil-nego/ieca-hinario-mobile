@@ -26,6 +26,10 @@ class AppColors {
   static const Color inkFaint = Color(0xFF8A8286);
   static const Color disabled = Color(0xFFB5ADB0);
 
+  /// Blocos do esqueleto de carregamento e o brilho que passa por eles.
+  static const Color skeleton = Color(0xFFE2DADD);
+  static const Color skeletonShine = Color(0xFFF8F5F6);
+
   /// Sombra neutra, muito leve.
   static const Color shadow = Color(0x141F1A1C);
 

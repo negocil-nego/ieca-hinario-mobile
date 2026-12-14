@@ -158,7 +158,7 @@ class _HymnReaderSheetState extends State<HymnReaderSheet> with FontSizeAdjustme
       future: _stanzas,
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
-          return const Center(child: CircularProgressIndicator());
+          return const ReaderTextSkeleton();
         }
         return snapshot.data?.when(
               ok: (items) {

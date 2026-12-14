@@ -12,3 +12,4 @@ export 'round_icon_button.dart';
 export 'search_input.dart';
 export 'section_future_builder.dart';
 export 'section_list_view.dart';
+export 'skeleton.dart';

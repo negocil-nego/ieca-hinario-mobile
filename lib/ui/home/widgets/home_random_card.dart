@@ -130,7 +130,7 @@ class _HomeRandomCardState extends State<HomeRandomCard> {
         future: _future,
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
-            return const SizedBox(height: 200, child: Center(child: CircularProgressIndicator()));
+            return const RandomCardSkeleton();
           }
           final pick = snapshot.data;
           if (pick == null) {

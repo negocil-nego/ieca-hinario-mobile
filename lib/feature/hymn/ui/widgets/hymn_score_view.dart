@@ -28,6 +28,22 @@ class _HymnScoreViewState extends State<HymnScoreView> {
   _Status _status = _Status.checking;
   WebViewController? _web;
 
+  /// A página avisa (canal `AppReady`) quando a pauta, a imagem ou a capa já
+  /// estão à vista; até lá o esqueleto fica por cima da WebView.
+  bool _pageReady = false;
+  Timer? _readyFallback;
+
+  void _markPageReady() {
+    _readyFallback?.cancel();
+    if (mounted && !_pageReady) setState(() => _pageReady = true);
+  }
+
+  @override
+  void dispose() {
+    _readyFallback?.cancel();
+    super.dispose();
+  }
+
   @override
   void initState() {
     super.initState();
@@ -35,7 +51,11 @@ class _HymnScoreViewState extends State<HymnScoreView> {
   }
 
   Future<void> _load() async {
-    setState(() => _status = _Status.checking);
+    _readyFallback?.cancel();
+    setState(() {
+      _status = _Status.checking;
+      _pageReady = false;
+    });
     if (!await _service.hasInternet()) {
       if (mounted) setState(() => _status = _Status.offline);
       return;
@@ -65,7 +85,10 @@ class _HymnScoreViewState extends State<HymnScoreView> {
       await controller.setBackgroundColor(AppColors.background);
       // Mensagens e erros da página aparecem no log da app (útil em debug).
       await controller.addJavaScriptChannel('AppLog', onMessageReceived: (m) => debugPrint('[partitura] ${m.message}'));
+      await controller.addJavaScriptChannel('AppReady', onMessageReceived: (_) => _markPageReady());
       await controller.loadHtmlString(html, baseUrl: 'https://cdn.jsdelivr.net/');
+      // Se a página nunca avisar (por exemplo, a CDN não responde), não fica presa no esqueleto.
+      _readyFallback = Timer(const Duration(seconds: 25), _markPageReady);
       if (!mounted) return;
       setState(() {
         _web = controller;
@@ -99,20 +122,9 @@ class _HymnScoreViewState extends State<HymnScoreView> {
   Widget build(BuildContext context) {
     switch (_status) {
       case _Status.checking:
+        return const HymnScoreSkeleton(message: 'A verificar a ligação…');
       case _Status.loading:
-        return Center(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const CircularProgressIndicator(),
-              const SizedBox(height: 16),
-              Text(
-                _status == _Status.checking ? 'A verificar a ligação…' : 'A carregar a partitura…',
-                style: const TextStyle(fontSize: 13, color: AppColors.inkMuted),
-              ),
-            ],
-          ),
-        );
+        return const HymnScoreSkeleton(message: 'A descarregar a partitura…');
       case _Status.offline:
         return _retry(
           'Sem internet',
@@ -142,10 +154,26 @@ class _HymnScoreViewState extends State<HymnScoreView> {
           ),
         );
       case _Status.ready:
-        return WebViewWidget(
-          controller: _web!,
-          // A partitura faz scroll e zoom por si; não deixa o painel roubar o gesto.
-          gestureRecognizers: const {Factory<OneSequenceGestureRecognizer>(EagerGestureRecognizer.new)},
+        return Stack(
+          children: [
+            Positioned.fill(
+              child: WebViewWidget(
+                controller: _web!,
+                // A partitura faz scroll e zoom por si; não deixa o painel roubar o gesto.
+                gestureRecognizers: const {Factory<OneSequenceGestureRecognizer>(EagerGestureRecognizer.new)},
+              ),
+            ),
+            Positioned.fill(
+              child: IgnorePointer(
+                ignoring: _pageReady,
+                child: AnimatedOpacity(
+                  opacity: _pageReady ? 0 : 1,
+                  duration: const Duration(milliseconds: 300),
+                  child: const HymnScoreSkeleton(message: 'A preparar a partitura…'),
+                ),
+              ),
+            ),
+          ],
         );
     }
   }
