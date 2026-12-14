@@ -169,35 +169,37 @@ class _HomeRandomCardState extends State<HomeRandomCard> {
                 const SizedBox(height: 12),
                 Text(
                   pick.title,
-                  style: const TextStyle(fontSize: 20, height: 1.2, fontWeight: FontWeight.w700, color: AppColors.ink),
+                  style: const TextStyle(fontSize: 17, height: 1.2, fontWeight: FontWeight.w700, color: AppColors.ink),
                 ),
-                const SizedBox(height: 10),
+                const SizedBox(height: 8),
                 Text(
                   pick.text,
-                  maxLines: 8,
+                  maxLines: 6,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: 15, height: 1.6, color: AppColors.inkSoft),
+                  style: const TextStyle(fontSize: 13.5, height: 1.5, color: AppColors.inkSoft),
                 ),
                 const SizedBox(height: 12),
                 const Divider(height: 1, color: AppColors.border),
                 const SizedBox(height: 4),
                 Row(
                   children: [
-                    Flexible(
-                      child: TextButton.icon(
-                        onPressed: () => pick.open(context),
-                        iconAlignment: IconAlignment.end,
-                        icon: const Icon(AppIcon.arrowForward, size: 18),
-                        label: const Text('Ler completo', maxLines: 1, overflow: TextOverflow.ellipsis),
-                        style: TextButton.styleFrom(
-                          foregroundColor: AppColors.primary,
-                          minimumSize: const Size(0, 40),
-                          padding: const EdgeInsets.symmetric(horizontal: 4),
-                          textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+                    Expanded(
+                      child: Align(
+                        alignment: Alignment.centerLeft,
+                        child: TextButton.icon(
+                          onPressed: () => pick.open(context),
+                          iconAlignment: IconAlignment.end,
+                          icon: const Icon(AppIcon.arrowForward, size: 18),
+                          label: const Text('Ler completo', maxLines: 1, overflow: TextOverflow.ellipsis),
+                          style: TextButton.styleFrom(
+                            foregroundColor: AppColors.primary,
+                            minimumSize: const Size(0, 40),
+                            padding: const EdgeInsets.symmetric(horizontal: 4),
+                            textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+                          ),
                         ),
                       ),
                     ),
-                    const Spacer(),
                     TextButton.icon(
                       onPressed: () => _shuffle(section),
                       icon: const Icon(AppIcon.shuffle, size: 18),
