@@ -33,7 +33,7 @@ Crie os grupos com estes nomes exatos. Marque cada variável como **Secure**.
 
 1. **Team settings > Code signing identities > Android keystores > Add keystore**.
 2. Envie `android/app/upload-keystore.jks` com a palavra-passe, o alias e a palavra-passe da chave (os mesmos do seu `android/key.properties`).
-3. **Reference name:** `ieca_upload_keystore`.
+3. **Reference name:** `negocil`.
 
 O `build.gradle.kts` usa o `key.properties` quando existe (na sua máquina) e, no Codemagic, as variáveis `CM_KEYSTORE_*` que este passo cria.
 

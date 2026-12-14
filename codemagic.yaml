@@ -4,7 +4,7 @@
 #   push para deploy/appstore   -> build iOS (.ipa) e envio para o App Store Connect (TestFlight)
 #
 # Nenhum segredo está neste ficheiro. Tudo vem da UI do Codemagic:
-#   - Code signing identities: keystore Android (referência "ieca_upload_keystore")
+#   - Code signing identities: keystore Android (referência "negocil")
 #   - Grupo "app_env":        DATA_SOURCE, SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY (o conteúdo do .env)
 #   - Grupo "google_play":    GCLOUD_SERVICE_ACCOUNT_CREDENTIALS (JSON da conta de serviço)
 #   - Integração App Store Connect: chave de API com o nome "ieca_asc"
@@ -41,7 +41,7 @@ workflows:
       flutter: stable
       java: 17
       android_signing:
-        - ieca_upload_keystore
+        - negocil
       groups:
         - app_env
         - google_play
