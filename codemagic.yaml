@@ -39,7 +39,7 @@ workflows:
       cancel_previous_builds: true
     environment:
       flutter: stable
-      java: 17
+      java: 21
       android_signing:
         - negocil
       groups:
