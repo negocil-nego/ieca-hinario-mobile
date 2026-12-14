@@ -178,33 +178,41 @@ class _HomeRandomCardState extends State<HomeRandomCard> {
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(fontSize: 15, height: 1.6, color: AppColors.inkSoft),
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: 12),
+                const Divider(height: 1, color: AppColors.border),
+                const SizedBox(height: 4),
                 Row(
                   children: [
-                    FilledButton(
-                      onPressed: () => pick.open(context),
-                      style: FilledButton.styleFrom(
-                        minimumSize: const Size(0, 44),
-                        padding: const EdgeInsets.symmetric(horizontal: 20),
-                      ),
-                      child: const Text('Ler completo'),
-                    ),
-                    const SizedBox(width: 10),
-                    OutlinedButton.icon(
-                      onPressed: () => _shuffle(section),
-                      icon: const Icon(AppIcon.shuffle, size: 18, color: AppColors.primary),
-                      label: const Text('Outro'),
-                      style: OutlinedButton.styleFrom(
-                        minimumSize: const Size(0, 44),
-                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                    Flexible(
+                      child: TextButton.icon(
+                        onPressed: () => pick.open(context),
+                        iconAlignment: IconAlignment.end,
+                        icon: const Icon(AppIcon.arrowForward, size: 18),
+                        label: const Text('Ler completo', maxLines: 1, overflow: TextOverflow.ellipsis),
+                        style: TextButton.styleFrom(
+                          foregroundColor: AppColors.primary,
+                          minimumSize: const Size(0, 40),
+                          padding: const EdgeInsets.symmetric(horizontal: 4),
+                          textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+                        ),
                       ),
                     ),
                     const Spacer(),
-                    RoundIconButton(
-                      icon: AppIcon.share,
-                      tooltip: 'Partilhar',
-                      iconColor: AppColors.inkMuted,
+                    TextButton.icon(
+                      onPressed: () => _shuffle(section),
+                      icon: const Icon(AppIcon.shuffle, size: 18),
+                      label: const Text('Outro'),
+                      style: TextButton.styleFrom(
+                        foregroundColor: AppColors.inkMuted,
+                        minimumSize: const Size(0, 40),
+                        padding: const EdgeInsets.symmetric(horizontal: 10),
+                        textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+                      ),
+                    ),
+                    IconButton(
                       onPressed: () => ContentItemActions.share('${pick.title}\n\n${pick.text}', subject: pick.title),
+                      tooltip: 'Partilhar',
+                      icon: const Icon(AppIcon.share, size: 18, color: AppColors.inkMuted),
                     ),
                   ],
                 ),

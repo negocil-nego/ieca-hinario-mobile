@@ -1,0 +1,125 @@
+# Codemagic CI/CD do Hinário IECA
+#
+#   push para deploy/playstore  -> build Android (.aab) e envio para o Google Play
+#   push para deploy/appstore   -> build iOS (.ipa) e envio para o App Store Connect (TestFlight)
+#
+# Nenhum segredo está neste ficheiro. Tudo vem da UI do Codemagic:
+#   - Code signing identities: keystore Android (referência "ieca_upload_keystore")
+#   - Grupo "app_env":        DATA_SOURCE, SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY (o conteúdo do .env)
+#   - Grupo "google_play":    GCLOUD_SERVICE_ACCOUNT_CREDENTIALS (JSON da conta de serviço)
+#   - Integração App Store Connect: chave de API com o nome "ieca_asc"
+
+definitions:
+  scripts:
+    - &write_env
+      name: Criar .env a partir dos segredos
+      script: |
+        cat > "$CM_BUILD_DIR/.env" <<EOF
+        DATA_SOURCE=${DATA_SOURCE:-sqlite}
+        SUPABASE_URL=${SUPABASE_URL:-}
+        SUPABASE_PUBLISHABLE_KEY=${SUPABASE_PUBLISHABLE_KEY:-}
+        EOF
+        echo ".env criado (DATA_SOURCE=${DATA_SOURCE:-sqlite})"
+    - &pub_get
+      name: Instalar dependências
+      script: flutter pub get
+
+workflows:
+  playstore:
+    name: Android -> Google Play
+    instance_type: linux_x2
+    max_build_duration: 60
+    triggering:
+      events:
+        - push
+      branch_patterns:
+        - pattern: deploy/playstore
+          include: true
+          source: true
+      cancel_previous_builds: true
+    environment:
+      flutter: stable
+      java: 17
+      android_signing:
+        - ieca_upload_keystore
+      groups:
+        - app_env
+        - google_play
+      vars:
+        PACKAGE_NAME: com.negocil.ieca_hinario.mobile
+        GOOGLE_PLAY_TRACK: internal # internal | alpha | beta | production
+    scripts:
+      - *write_env
+      - *pub_get
+      - name: Build AAB
+        script: |
+          # Número de build automático: o maior já enviado ao Play (em qualquer faixa) + 1.
+          LATEST=$(google-play get-latest-build-number --package-name "$PACKAGE_NAME" 2>/dev/null || echo 0)
+          BUILD_NUMBER=$(( ${LATEST:-0} + 1 ))
+          echo "versionCode = $BUILD_NUMBER"
+          # O nome da versão (ex.: 1.0.1) vem do pubspec.yaml.
+          flutter build appbundle --release \
+            --build-number="$BUILD_NUMBER" \
+            --dart-define-from-file=.env
+    artifacts:
+      - build/**/outputs/**/*.aab
+      - build/**/outputs/**/mapping.txt
+    publishing:
+      google_play:
+        credentials: $GCLOUD_SERVICE_ACCOUNT_CREDENTIALS
+        track: $GOOGLE_PLAY_TRACK
+        # Enquanto a app nunca tiver sido publicada no Play, a API só aceita rascunhos:
+        # nesse caso mude para true.
+        submit_as_draft: false
+
+  appstore:
+    name: iOS -> App Store Connect
+    instance_type: mac_mini_m2
+    max_build_duration: 90
+    triggering:
+      events:
+        - push
+      branch_patterns:
+        - pattern: deploy/appstore
+          include: true
+          source: true
+      cancel_previous_builds: true
+    integrations:
+      app_store_connect: ieca_asc
+    environment:
+      flutter: stable
+      xcode: latest
+      cocoapods: default
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: com.negocil.iecahinario.mobile
+      groups:
+        - app_env
+      vars:
+        # "Apple ID" da app no App Store Connect (App Information > General Information).
+        APP_STORE_APPLE_ID: "0000000000"
+    scripts:
+      - *write_env
+      - *pub_get
+      - name: Aplicar perfis de assinatura ao projeto Xcode
+        script: xcode-project use-profiles
+      - name: Build IPA
+        script: |
+          # O flutter build ipa gera o Podfile e corre o pod install sozinho.
+          # Número de build automático: o maior já enviado ao TestFlight + 1.
+          LATEST=$(app-store-connect get-latest-testflight-build-number "$APP_STORE_APPLE_ID" 2>/dev/null || echo 0)
+          BUILD_NUMBER=$(( ${LATEST:-0} + 1 ))
+          echo "CFBundleVersion = $BUILD_NUMBER"
+          flutter build ipa --release \
+            --build-number="$BUILD_NUMBER" \
+            --dart-define-from-file=.env \
+            --export-options-plist=/Users/builder/export_options.plist
+    artifacts:
+      - build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
+      - $HOME/Library/Developer/Xcode/DerivedData/**/Build/**/*.dSYM
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true
+        submit_to_app_store: false # mude para true para enviar à revisão automaticamente

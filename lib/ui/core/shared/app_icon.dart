@@ -14,6 +14,7 @@ final class AppIcon {
   static const fileDescription = Icons.description_outlined;
   static const info = Icons.info_outline;
   static const arrowBack = Icons.arrow_back;
+  static const arrowForward = Icons.arrow_forward;
   static const church = Icons.church_outlined;
   static const musicNote = Icons.music_note;
   static const menuBook = Icons.menu_book;
