@@ -1,4 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- A partitura, o áudio e o Supabase precisam de internet na versão release. -->
+    <uses-permission android:name="android.permission.INTERNET"/>
     <application
         android:label="Hinário IECA"
         android:name="${applicationName}"
