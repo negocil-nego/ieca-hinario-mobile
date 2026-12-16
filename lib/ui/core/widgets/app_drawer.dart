@@ -50,7 +50,8 @@ class _AppDrawerState extends State<AppDrawer> {
           ),
           Expanded(
             child: ListView(
-              padding: EdgeInsets.zero,
+              // Ponta a ponta: o último item não fica por baixo da barra de navegação.
+              padding: EdgeInsets.only(bottom: MediaQuery.viewPaddingOf(context).bottom),
               children: [
                 const _SectionHeader(title: 'Orações'),
                 ListTile(

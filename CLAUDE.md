@@ -122,7 +122,14 @@ Segue-as em qualquer alteração. Responde e escreve sempre em português.
   - A pomba do logo, separada em corpo e duas asas (`assets/img/splash/`), entra a voar, bate as asas, plana e pousa no lugar certo do escudo.
   - A seguir aparece "Hinário IECA" a rosa e a app abre.
   - Com "remover animações" activo, a animação é saltada.
-- `FlutterNativeSplash.preserve` fica activo até as imagens da animação estarem carregadas. É por isso que `flutter_native_splash` está em `dependencies`.
+- **Não atrases o primeiro quadro** (nada de `FlutterNativeSplash.preserve`, `deferFirstFrame` nem `await` pesado antes do `runApp`): a Play Console conta isso como arranque a frio lento, sobretudo em aparelhos fracos (Cortex-A7, Mali T820). A splash desenha logo o fundo branco e o escudo aparece num fade curto quando as imagens estão prontas. O `flutter_native_splash` fica em `dev_dependencies`, só para gerar o splash nativo.
+- Com `DATA_SOURCE=sqlite`, o Supabase inicia depois do primeiro quadro (`AppSupabase.init()`); quem o usa espera por `AppSupabase.ready`.
+- O `app.db` só é lido e copiado quando muda a versão da app (`content_db_build`); nos outros arranques abre-se o ficheiro já copiado.
+
+## Ponta a ponta (Android 15+)
+
+- O `MainActivity` é um `FlutterFragmentActivity` e chama `enableEdgeToEdge()`. As barras do sistema são transparentes (`AppTheme.systemBars`).
+- Cada ecrã trata os recuos: `AppBar` e `NavigationBar` já o fazem; listas sem barra em baixo levam `SafeArea(top: false)` ou somam `MediaQuery.viewPaddingOf(context).bottom`.
 
 ## Código
 

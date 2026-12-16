@@ -29,7 +29,8 @@ class _ReportErrorSheetState extends State<ReportErrorSheet> {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 24, 16, 32),
+      // Ponta a ponta: soma o recuo da barra de navegação ao espaço de baixo.
+      padding: EdgeInsets.fromLTRB(16, 24, 16, 32 + MediaQuery.viewPaddingOf(context).bottom),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,

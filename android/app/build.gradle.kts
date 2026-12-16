@@ -67,3 +67,8 @@ kotlin {
 flutter {
     source = "../.."
 }
+
+dependencies {
+    // enableEdgeToEdge() no MainActivity.
+    implementation("androidx.activity:activity:1.10.1")
+}

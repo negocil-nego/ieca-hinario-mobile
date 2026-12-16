@@ -60,6 +60,7 @@ class HymnMediaService {
     var current = hymn;
     if (AppEnv.hasSupabaseCredentials) {
       try {
+        await AppSupabase.ready;
         final row = await Supabase.instance.client
             .from('tb_hymns_number')
             .select('file_music_xml, file_mdi, flie_mp3, file_music_image')

@@ -1,16 +1,24 @@
-import 'package:flutter_native_splash/flutter_native_splash.dart';
+import 'dart:async';
+
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile/_import.dart';
 import 'package:provider/provider.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
 Future<void> main() async {
-  final binding = WidgetsFlutterBinding.ensureInitialized();
-  // Mantém o splash nativo até a splash animada ter as imagens prontas.
-  FlutterNativeSplash.preserve(widgetsBinding: binding);
+  WidgetsFlutterBinding.ensureInitialized();
 
-  if (AppEnv.hasSupabaseCredentials) {
-    await Supabase.initialize(url: AppEnv.supabaseUrl, publishableKey: AppEnv.supabaseKey);
+  // Ponta a ponta (Android 15+): barras do sistema transparentes, com ícones escuros
+  // sobre o fundo branco. Os recuos são tratados por SafeArea, AppBar e NavigationBar.
+  unawaited(SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge));
+  SystemChrome.setSystemUIOverlayStyle(AppTheme.systemBars);
+
+  // Só com o conteúdo no Supabase é preciso esperar pelo cliente antes do primeiro ecrã.
+  // Com SQLite (o padrão) inicia-se depois do primeiro quadro, para não atrasar o arranque.
+  if (AppEnv.isSupabase) {
+    await AppSupabase.init();
+  } else {
+    WidgetsBinding.instance.addPostFrameCallback((_) => unawaited(AppSupabase.init().catchError((Object _) {})));
   }
 
   runApp(
