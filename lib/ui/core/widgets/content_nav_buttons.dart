@@ -20,33 +20,47 @@ class ContentNavButtons extends StatelessWidget {
       decoration: const BoxDecoration(
         border: Border(top: BorderSide(color: AppColors.divider)),
       ),
+      // Em ecrãs estreitos (ou letra grande) os botões encolhem em vez de transbordar.
       child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          OutlinedButton.icon(
-            onPressed: hasPrevious ? onPrevious : null,
-            icon: const Icon(AppIcon.chevronLeft, size: 18),
-            label: const Text('Anterior'),
-            style: OutlinedButton.styleFrom(
-              minimumSize: _size,
-              textStyle: _text,
-              visualDensity: VisualDensity.compact,
-              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-              padding: const EdgeInsets.only(left: 8, right: 14),
+          Flexible(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: OutlinedButton.icon(
+                onPressed: hasPrevious ? onPrevious : null,
+                icon: const Icon(AppIcon.chevronLeft, size: 18),
+                label: const Text('Anterior'),
+                style: OutlinedButton.styleFrom(
+                  minimumSize: _size,
+                  textStyle: _text,
+                  visualDensity: VisualDensity.compact,
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  padding: const EdgeInsets.only(left: 8, right: 14),
+                ),
+              ),
             ),
           ),
-          const Spacer(),
-          FilledButton(
-            onPressed: hasNext ? onNext : null,
-            style: FilledButton.styleFrom(
-              minimumSize: _size,
-              textStyle: _text,
-              visualDensity: VisualDensity.compact,
-              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-              padding: const EdgeInsets.only(left: 16, right: 10),
-            ),
-            child: const Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [Text('Próximo'), SizedBox(width: 4), Icon(AppIcon.chevronRight, size: 18)],
+          const SizedBox(width: 12),
+          Flexible(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerRight,
+              child: FilledButton(
+                onPressed: hasNext ? onNext : null,
+                style: FilledButton.styleFrom(
+                  minimumSize: _size,
+                  textStyle: _text,
+                  visualDensity: VisualDensity.compact,
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  padding: const EdgeInsets.only(left: 16, right: 10),
+                ),
+                child: const Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [Text('Próximo'), SizedBox(width: 4), Icon(AppIcon.chevronRight, size: 18)],
+                ),
+              ),
             ),
           ),
         ],

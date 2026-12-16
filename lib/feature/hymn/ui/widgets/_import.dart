@@ -1,3 +1,4 @@
+export 'hymn_language_button.dart';
 export 'hymn_number_grid.dart';
 export 'hymn_reader_sheet.dart';
 export 'hymn_score_html.dart';
