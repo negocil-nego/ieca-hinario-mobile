@@ -21,6 +21,7 @@ class HymnReaderSheet extends StatefulWidget {
 class _HymnReaderSheetState extends State<HymnReaderSheet> with FontSizeAdjustment {
   final _numbers = HymnNumberService();
   final _contents = HymnContentService();
+  final _sections = SectionService();
 
   late HymnsNumber _current = widget.hymnNumber;
   late bool _isFavorite = widget.hymnNumber.isFavorite;
@@ -67,6 +68,35 @@ class _HymnReaderSheetState extends State<HymnReaderSheet> with FontSizeAdjustme
     unawaited(_loadNeighbours());
   }
 
+  /// O mesmo número em cada língua do hinário (null onde não existe).
+  Future<List<HymnTranslation>> _translations() async {
+    final sections = (await _sections.findAll()).when(ok: (v) => v, error: (_) => <Section>[]);
+    final num = _current.num;
+    return Future.wait([
+      for (final section in sections)
+        _numbers
+            .findByNumberAndSection(num, section)
+            .then((r) => (section: section, hymn: r.when(ok: (v) => v, error: (_) => null))),
+    ]);
+  }
+
+  Future<void> _changeLanguage() async {
+    final current = _current;
+    final picked = await pickHymnLanguage(
+      context,
+      number: current.num,
+      current: current.hymnsGroup.section,
+      options: _translations(),
+    );
+    if (picked == null || !mounted || current.id != _current.id) return;
+    final hymn = picked.hymn;
+    if (hymn == null) {
+      await showHymnNotAvailable(context, number: current.num, section: picked.section);
+      return;
+    }
+    if (hymn.id != current.id) _show(hymn);
+  }
+
   Future<void> _toggleFavorite() async {
     final value = await _numbers.toggleFavorite(_current.id);
     if (mounted) setState(() => _isFavorite = value);
@@ -101,6 +131,13 @@ class _HymnReaderSheetState extends State<HymnReaderSheet> with FontSizeAdjustme
     return ReaderSheet(
       title: 'Hino ${_current.num}',
       subtitle: [_current.hymnsGroup.name, _current.label].where((s) => s.trim().isNotEmpty).join(' · '),
+      headerAction: HymnLanguageButton(section: _current.hymnsGroup.section, onPressed: _changeLanguage),
+      report: ReportTarget(
+        kind: ContentKind.hymn,
+        itemId: _current.id,
+        title: 'Hino ${_current.num}${_current.label.trim().isEmpty ? '' : ' - ${_current.label.trim()}'}',
+        section: _current.hymnsGroup.section.name,
+      ),
       isFavorite: _isFavorite,
       onFavorite: _toggleFavorite,
       onShare: () async {

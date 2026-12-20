@@ -9,6 +9,7 @@ class RoundIconButton extends StatelessWidget {
   final bool highlighted;
   final Color? iconColor;
   final double size;
+  final double iconSize;
 
   const RoundIconButton({
     super.key,
@@ -18,6 +19,7 @@ class RoundIconButton extends StatelessWidget {
     this.highlighted = false,
     this.iconColor,
     this.size = 44,
+    this.iconSize = 20,
   });
 
   @override
@@ -36,7 +38,7 @@ class RoundIconButton extends StatelessWidget {
           child: SizedBox(
             width: size,
             height: size,
-            child: Icon(icon, size: 20, color: color),
+            child: Icon(icon, size: iconSize, color: color),
           ),
         ),
       ),

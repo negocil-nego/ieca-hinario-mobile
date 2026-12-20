@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile/_import.dart';
 
@@ -6,6 +7,17 @@ final class AppTheme {
   AppTheme._();
 
   static const _font = 'Comfortaa';
+
+  /// Barras do sistema transparentes (ponta a ponta) com ícones escuros.
+  static const systemBars = SystemUiOverlayStyle(
+    statusBarColor: Colors.transparent,
+    statusBarIconBrightness: Brightness.dark,
+    statusBarBrightness: Brightness.light,
+    systemNavigationBarColor: Colors.transparent,
+    systemNavigationBarDividerColor: Colors.transparent,
+    systemNavigationBarIconBrightness: Brightness.dark,
+    systemNavigationBarContrastEnforced: false,
+  );
 
   static ThemeData get light {
     final scheme = ColorScheme.fromSeed(seedColor: AppColors.primary).copyWith(
@@ -36,6 +48,7 @@ final class AppTheme {
         backgroundColor: AppColors.background,
         foregroundColor: AppColors.ink,
         surfaceTintColor: Colors.transparent,
+        systemOverlayStyle: systemBars,
         elevation: 0,
         scrolledUnderElevation: 0,
         centerTitle: false,

@@ -51,6 +51,12 @@ class ReaderSheet extends StatefulWidget {
   final VoidCallback onPrevious;
   final VoidCallback onNext;
 
+  /// Botão extra no cabeçalho, antes do favorito (por exemplo, o idioma do hino).
+  final Widget? headerAction;
+
+  /// O item que o botão "Reportar erro" envia.
+  final ReportTarget? report;
+
   const ReaderSheet({
     super.key,
     required this.title,
@@ -66,6 +72,8 @@ class ReaderSheet extends StatefulWidget {
     required this.hasNext,
     required this.onPrevious,
     required this.onNext,
+    this.headerAction,
+    this.report,
   });
 
   @override
@@ -73,6 +81,11 @@ class ReaderSheet extends StatefulWidget {
 }
 
 class _ReaderSheetState extends State<ReaderSheet> {
+  // Botões da barra de ferramentas, mais compactos.
+  static const double _toolSize = 36;
+  static const double _toolIconSize = 18;
+  static const double _toolGap = 6;
+
   bool _fullscreen = false;
 
   void _setFullscreen(bool value) {
@@ -101,7 +114,12 @@ class _ReaderSheetState extends State<ReaderSheet> {
             padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
             child: Row(
               children: [
-                RoundIconButton(icon: AppIcon.close, tooltip: 'Fechar', onPressed: () => Navigator.of(context).pop()),
+                RoundIconButton(
+                  icon: AppIcon.close,
+                  tooltip: 'Fechar',
+                  size: 40,
+                  onPressed: () => Navigator.of(context).pop(),
+                ),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(
@@ -123,58 +141,76 @@ class _ReaderSheetState extends State<ReaderSheet> {
                     ],
                   ),
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: 8),
+                if (widget.headerAction != null) ...[widget.headerAction!, const SizedBox(width: 8)],
                 RoundIconButton(
                   icon: widget.isFavorite ? AppIcon.favorite : AppIcon.favoriteBorder,
                   tooltip: widget.isFavorite ? 'Remover dos favoritos' : 'Adicionar aos favoritos',
                   highlighted: true,
+                  size: 40,
                   onPressed: widget.onFavorite,
                 ),
               ],
             ),
           ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(20, 14, 20, 6),
+            padding: const EdgeInsets.fromLTRB(20, 12, 20, 4),
             child: Row(
               children: [
                 _FontSizeControl(onDecrease: widget.onDecreaseFont, onIncrease: widget.onIncreaseFont),
-                const Spacer(),
-                RoundIconButton(
-                  icon: Icons.fullscreen_rounded,
-                  tooltip: 'Ecrã inteiro',
-                  size: 40,
-                  iconColor: AppColors.inkMuted,
-                  onPressed: () => _setFullscreen(true),
-                ),
                 const SizedBox(width: 8),
-                if (widget.onCopy != null) ...[
-                  RoundIconButton(
-                    icon: AppIcon.copy,
-                    tooltip: 'Copiar tudo',
-                    size: 40,
-                    iconColor: AppColors.inkMuted,
-                    onPressed: widget.onCopy,
-                  ),
-                  const SizedBox(width: 8),
-                ],
-                RoundIconButton(
-                  icon: AppIcon.share,
-                  tooltip: 'Partilhar',
-                  size: 40,
-                  iconColor: AppColors.inkMuted,
-                  onPressed: widget.onShare,
-                ),
-                const SizedBox(width: 8),
-                RoundIconButton(
-                  icon: AppIcon.report,
-                  tooltip: 'Reportar erro',
-                  size: 40,
-                  iconColor: AppColors.inkMuted,
-                  onPressed: () => showModalBottomSheet(
-                    context: context,
-                    isScrollControlled: true,
-                    useSafeArea: true,
-                    builder: (_) => const ReportErrorSheet(),
+                // Em ecrãs estreitos os botões encolhem em vez de transbordar.
+                Expanded(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerRight,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        RoundIconButton(
+                          icon: Icons.fullscreen_rounded,
+                          tooltip: 'Ecrã inteiro',
+                          size: _toolSize,
+                          iconSize: _toolIconSize,
+                          iconColor: AppColors.inkMuted,
+                          onPressed: () => _setFullscreen(true),
+                        ),
+                        if (widget.onCopy != null) ...[
+                          const SizedBox(width: _toolGap),
+                          RoundIconButton(
+                            icon: AppIcon.copy,
+                            tooltip: 'Copiar tudo',
+                            size: _toolSize,
+                            iconSize: _toolIconSize,
+                            iconColor: AppColors.inkMuted,
+                            onPressed: widget.onCopy,
+                          ),
+                        ],
+                        const SizedBox(width: _toolGap),
+                        RoundIconButton(
+                          icon: AppIcon.share,
+                          tooltip: 'Partilhar',
+                          size: _toolSize,
+                          iconSize: _toolIconSize,
+                          iconColor: AppColors.inkMuted,
+                          onPressed: widget.onShare,
+                        ),
+                        const SizedBox(width: _toolGap),
+                        RoundIconButton(
+                          icon: AppIcon.report,
+                          tooltip: 'Reportar erro',
+                          size: _toolSize,
+                          iconSize: _toolIconSize,
+                          iconColor: AppColors.inkMuted,
+                          onPressed: () => showModalBottomSheet(
+                            context: context,
+                            isScrollControlled: true,
+                            useSafeArea: true,
+                            builder: (_) => ReportErrorSheet(target: widget.report),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ],
@@ -290,8 +326,8 @@ class _FontSizeControl extends StatelessWidget {
         onTap: onTap,
         borderRadius: BorderRadius.circular(20),
         child: SizedBox(
-          height: 40,
-          width: 48,
+          height: 36,
+          width: 42,
           child: Center(
             child: Text(
               label,
@@ -311,7 +347,7 @@ class _FontSizeControl extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           button('A−', 13, 'Diminuir texto', onDecrease),
-          Container(width: 1, height: 18, color: AppColors.border),
+          Container(width: 1, height: 16, color: AppColors.border),
           button('A+', 16, 'Aumentar texto', onIncrease),
         ],
       ),

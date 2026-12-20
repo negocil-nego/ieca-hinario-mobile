@@ -11,7 +11,7 @@ import 'package:mobile/_import.dart';
 ///   OpenSheetMusicDisplay; se não houver MusicXML (ou falhar), a imagem da
 ///   partitura; se não houver nenhuma, uma capa com o número do hino.
 /// - **Leitor** (fixo em baixo): capa pequena, título, fontes de áudio
-///   (Gravação MP3, Melodia MIDI e a própria Partitura tocada a piano, com o
+///   (Melodia MIDI, Gravação MP3 e a própria Partitura tocada a piano, com o
 ///   cursor a seguir as notas), barra de progresso, recuar/avançar 10 s e play.
 ///
 /// Os ficheiros de partitura e MIDI vão embutidos em base64 (descarregados pela
@@ -231,7 +231,7 @@ async function showScore() {
 
 // ---------- Leitor ----------
 const sources = [];
-const ORDER = ['mp3', 'midi', 'score'];
+const ORDER = ['midi', 'mp3', 'score'];
 let active = null;
 let seeking = false;
 
@@ -248,7 +248,7 @@ function addSource(src) {
   sources.forEach(s => $('chips').appendChild(s.chip));
   $('chips').style.display = sources.length > 1 ? 'flex' : 'none';
   $('player').classList.remove('hidden');
-  // Preferência: Gravação, depois Melodia MIDI, depois Partitura.
+  // Preferência: Melodia MIDI, depois Gravação, depois Partitura.
   if (!active || (!active.playing() && ORDER.indexOf(src.id) < ORDER.indexOf(active.id))) select(src);
   else refresh();
 }
@@ -457,8 +457,8 @@ $('art').innerHTML = hymnNumber ? esc(hymnNumber) : ICON_NOTE;
 $('pTitle').textContent = DATA.title;
 $('pSub').textContent = DATA.subtitle;
 
-if (DATA.mp3) addMp3Source();
 if (DATA.midi) addMidiSource();
+if (DATA.mp3) addMp3Source();
 if (DATA.xml) showScore();
 else showImage();
 </script>

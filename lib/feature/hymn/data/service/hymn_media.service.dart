@@ -17,6 +17,17 @@ class HymnMedia {
   static const empty = HymnMedia();
 
   bool get isEmpty => musicXmlUrl == null && midiUrl == null && mp3Url == null && imageUrl == null;
+
+  @override
+  bool operator ==(Object other) =>
+      other is HymnMedia &&
+      other.musicXmlUrl == musicXmlUrl &&
+      other.midiUrl == midiUrl &&
+      other.mp3Url == mp3Url &&
+      other.imageUrl == imageUrl;
+
+  @override
+  int get hashCode => Object.hash(musicXmlUrl, midiUrl, mp3Url, imageUrl);
 }
 
 /// A app foi compilada sem `SUPABASE_URL`/chave (faltou `--dart-define-from-file=.env`).
@@ -60,6 +71,7 @@ class HymnMediaService {
     var current = hymn;
     if (AppEnv.hasSupabaseCredentials) {
       try {
+        await AppSupabase.ready;
         final row = await Supabase.instance.client
             .from('tb_hymns_number')
             .select('file_music_xml, file_mdi, flie_mp3, file_music_image')
@@ -85,6 +97,55 @@ class HymnMediaService {
       mp3Url: resolveUrl(current.fileMp3),
       imageUrl: resolveUrl(current.fileMusicImage),
     );
+  }
+
+  /// Todas as versões da partitura do hino: primeiro a de `tb_hymns_number` e
+  /// depois as de `tb_hymns_number_sheet_music`, pela coluna `order`.
+  ///
+  /// Versões vazias ou repetidas ficam de fora. Se as variações não carregarem,
+  /// fica só a versão principal.
+  Future<List<HymnMedia>> findAllFor(HymnsNumber hymn) async {
+    final main = await findFor(hymn);
+    return combine(main, await _variantRows(hymn.id));
+  }
+
+  Future<List<Map<String, dynamic>>> _variantRows(int hymnId) async {
+    if (!AppEnv.hasSupabaseCredentials) return const [];
+    try {
+      await AppSupabase.ready;
+      return await Supabase.instance.client
+          .from('tb_hymns_number_sheet_music')
+          .select('id, file_music_xml, file_mdi, flie_mp3, file_music_image, order')
+          .eq('hymns_number_id', hymnId)
+          .order('order', ascending: true, nullsFirst: false)
+          .order('id', ascending: true)
+          .timeout(const Duration(seconds: 15));
+    } on Exception catch (e) {
+      debugPrint('Variações da partitura do hino $hymnId indisponíveis: $e');
+      return const [];
+    }
+  }
+
+  /// Junta a versão principal com as linhas de `tb_hymns_number_sheet_music`.
+  @visibleForTesting
+  static List<HymnMedia> combine(HymnMedia main, List<Map<String, dynamic>> rows, {String? supabaseUrl}) {
+    String? url(Object? value) => resolveUrl(HymnNumberMapper.fileValue(value), supabaseUrl: supabaseUrl);
+    final options = <HymnMedia>[main];
+    for (final row in rows) {
+      options.add(
+        HymnMedia(
+          musicXmlUrl: url(row['file_music_xml']),
+          midiUrl: url(row['file_mdi']),
+          mp3Url: url(row['flie_mp3'] ?? row['file_mp3']),
+          imageUrl: url(row['file_music_image']),
+        ),
+      );
+    }
+    final seen = <HymnMedia>{};
+    return [
+      for (final o in options)
+        if (!o.isEmpty && seen.add(o)) o,
+    ];
   }
 
   /// URL completo para um valor da tabela (URL ou caminho no Storage).

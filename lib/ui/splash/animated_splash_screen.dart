@@ -1,14 +1,15 @@
 import 'dart:async';
 import 'dart:math' as math;
 
-import 'package:flutter_native_splash/flutter_native_splash.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile/_import.dart';
 
 /// Splash animada: a pomba do logo entra a voar e pousa no seu lugar no escudo.
 ///
-/// O primeiro quadro (fundo branco + escudo sem pomba, 150dp de altura, ao
-/// centro) é igual ao splash nativo, por isso a passagem não se nota.
+/// O primeiro quadro é desenhado logo (fundo branco, como o splash nativo), sem
+/// esperar pelas imagens: atrasar o primeiro quadro conta como arranque lento na
+/// Play Console. Quando as imagens estão prontas, o escudo (sem pomba, 150dp de
+/// altura, ao centro, igual ao splash nativo) aparece num fade curto e a pomba voa.
 class AnimatedSplashScreen extends StatefulWidget {
   const AnimatedSplashScreen({super.key, required this.onFinished});
 
@@ -47,6 +48,7 @@ class _AnimatedSplashScreenState extends State<AnimatedSplashScreen> with Single
     duration: const Duration(milliseconds: 2800),
   );
   bool _started = false;
+  bool _imagesReady = false;
 
   @override
   void didChangeDependencies() {
@@ -57,10 +59,13 @@ class _AnimatedSplashScreenState extends State<AnimatedSplashScreen> with Single
   }
 
   Future<void> _start() async {
-    final assets = [_shieldAsset, _body.asset, _wingNear.asset, _wingFar.asset];
-    await Future.wait(assets.map((a) => precacheImage(AssetImage(a), context)));
-    FlutterNativeSplash.remove();
+    final images = [
+      _shieldImage(context),
+      for (final l in [_body, _wingNear, _wingFar]) AssetImage(l.asset),
+    ];
+    await Future.wait(images.map((i) => precacheImage(i, context)));
     if (!mounted) return;
+    setState(() => _imagesReady = true);
     if (MediaQuery.disableAnimationsOf(context)) {
       // Respeita "remover animações": mostra o logo completo e segue.
       _controller.value = 1;
@@ -71,6 +76,14 @@ class _AnimatedSplashScreenState extends State<AnimatedSplashScreen> with Single
     await _controller.forward();
     if (mounted) widget.onFinished();
   }
+
+  /// O escudo vem a 768x1000; descodifica-se só ao tamanho do ecrã (menos
+  /// trabalho e memória em aparelhos fracos).
+  static ImageProvider _shieldImage(BuildContext context) => ResizeImage.resizeIfNeeded(
+    null,
+    (AnimatedSplashScreen.logoHeight * MediaQuery.devicePixelRatioOf(context)).ceil(),
+    const AssetImage(_shieldAsset),
+  );
 
   @override
   void dispose() {
@@ -154,27 +167,31 @@ class _AnimatedSplashScreenState extends State<AnimatedSplashScreen> with Single
       clipBehavior: Clip.none,
       children: [
         Center(
-          child: SizedBox.fromSize(
-            size: logo,
-            child: Stack(
-              clipBehavior: Clip.none,
-              alignment: Alignment.center,
-              children: [
-                if (glow > 0 && glow < 1)
-                  Transform.scale(
-                    scale: 1 + 0.9 * glow,
-                    child: Container(
-                      width: logo.height,
-                      height: logo.height,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: AppColors.primarySoft.withValues(alpha: 1 - glow),
+          child: AnimatedOpacity(
+            opacity: _imagesReady ? 1 : 0,
+            duration: const Duration(milliseconds: 180),
+            child: SizedBox.fromSize(
+              size: logo,
+              child: Stack(
+                clipBehavior: Clip.none,
+                alignment: Alignment.center,
+                children: [
+                  if (glow > 0 && glow < 1)
+                    Transform.scale(
+                      scale: 1 + 0.9 * glow,
+                      child: Container(
+                        width: logo.height,
+                        height: logo.height,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: AppColors.primarySoft.withValues(alpha: 1 - glow),
+                        ),
                       ),
                     ),
-                  ),
-                Image.asset(_shieldAsset, width: logo.width, height: logo.height, gaplessPlayback: true),
-                Positioned.fill(child: dove),
-              ],
+                  Image(image: _shieldImage(context), width: logo.width, height: logo.height, gaplessPlayback: true),
+                  Positioned.fill(child: dove),
+                ],
+              ),
             ),
           ),
         ),

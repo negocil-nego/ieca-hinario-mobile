@@ -9,8 +9,10 @@ import 'package:webview_flutter/webview_flutter.dart';
 /// Separador "Partitura" do leitor do hino.
 ///
 /// 1. Verifica se há internet (a partitura e o áudio estão online).
-/// 2. Procura os ficheiros do hino (SQLite e, se faltarem, Supabase).
+/// 2. Procura os ficheiros do hino no Supabase e as outras versões da partitura
+///    (`tb_hymns_number_sheet_music`).
 /// 3. Mostra o leitor de MP3/MIDI e a partitura MusicXML, conforme existirem.
+///    Com mais de uma versão, uma secção em cima deixa escolher entre elas.
 class HymnScoreView extends StatefulWidget {
   final HymnsNumber hymn;
   final HymnMediaService? service;
@@ -50,31 +52,67 @@ class _HymnScoreViewState extends State<HymnScoreView> {
     unawaited(_load());
   }
 
+  /// Versões da partitura (a principal e as de `tb_hymns_number_sheet_music`).
+  List<HymnMedia> _options = const [];
+  int _selected = 0;
+
+  /// Muda a cada pedido, para ignorar uma versão que acabe de carregar depois de outra escolhida.
+  int _request = 0;
+
   Future<void> _load() async {
     _readyFallback?.cancel();
+    final request = ++_request;
     setState(() {
       _status = _Status.checking;
       _pageReady = false;
+      _options = const [];
+      _selected = 0;
     });
     if (!await _service.hasInternet()) {
-      if (mounted) setState(() => _status = _Status.offline);
+      if (mounted && request == _request) setState(() => _status = _Status.offline);
       return;
     }
-    if (!mounted) return;
+    if (!mounted || request != _request) return;
     setState(() => _status = _Status.loading);
     try {
-      final media = await _service.findFor(widget.hymn);
-      if (media.isEmpty) {
-        if (mounted) setState(() => _status = _Status.empty);
+      final options = await _service.findAllFor(widget.hymn);
+      if (!mounted || request != _request) return;
+      if (options.isEmpty) {
+        setState(() => _status = _Status.empty);
         return;
       }
+      _options = options;
+    } on SupabaseNotConfiguredException {
+      if (mounted) setState(() => _status = _Status.notConfigured);
+      return;
+    } on Exception catch (e) {
+      debugPrint('Partitura do hino ${widget.hymn.id}: $e');
+      if (mounted) setState(() => _status = _Status.error);
+      return;
+    }
+    await _show(0);
+  }
+
+  /// Descarrega e mostra a versão [index] da partitura.
+  Future<void> _show(int index) async {
+    _readyFallback?.cancel();
+    final request = ++_request;
+    setState(() {
+      _selected = index;
+      _status = _Status.loading;
+      _pageReady = false;
+      _web = null;
+    });
+    final media = _options[index];
+    try {
       final files = await Future.wait<Uint8List?>([
         media.musicXmlUrl == null ? Future.value() : _service.download(media.musicXmlUrl!),
         media.midiUrl == null ? Future.value() : _service.download(media.midiUrl!),
       ]);
+      if (!mounted || request != _request) return;
       final html = HymnScoreHtml.build(
         title: 'Hino ${widget.hymn.num}',
-        subtitle: widget.hymn.label,
+        subtitle: _options.length > 1 ? '${widget.hymn.label} · Versão ${index + 1}' : widget.hymn.label,
         musicXml: files[0],
         midi: files[1],
         mp3Url: media.mp3Url,
@@ -87,20 +125,55 @@ class _HymnScoreViewState extends State<HymnScoreView> {
       await controller.addJavaScriptChannel('AppLog', onMessageReceived: (m) => debugPrint('[partitura] ${m.message}'));
       await controller.addJavaScriptChannel('AppReady', onMessageReceived: (_) => _markPageReady());
       await controller.loadHtmlString(html, baseUrl: 'https://cdn.jsdelivr.net/');
+      if (!mounted || request != _request) return;
       // Se a página nunca avisar (por exemplo, a CDN não responde), não fica presa no esqueleto.
       _readyFallback = Timer(const Duration(seconds: 25), _markPageReady);
-      if (!mounted) return;
       setState(() {
         _web = controller;
         _status = _Status.ready;
       });
-    } on SupabaseNotConfiguredException {
-      if (mounted) setState(() => _status = _Status.notConfigured);
-    } catch (e) {
-      debugPrint('Partitura do hino ${widget.hymn.id}: $e');
-      if (mounted) setState(() => _status = _Status.error);
+    } on Exception catch (e) {
+      debugPrint('Partitura do hino ${widget.hymn.id}, versão ${index + 1}: $e');
+      if (mounted && request == _request) setState(() => _status = _Status.error);
     }
   }
+
+  /// Secção com as versões da partitura; só aparece quando há mais de uma.
+  Widget _versions() => DecoratedBox(
+    decoration: const BoxDecoration(
+      border: Border(bottom: BorderSide(color: AppColors.divider)),
+    ),
+    child: Padding(
+      padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            '${_options.length} versões da partitura',
+            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.inkMuted),
+          ),
+          const SizedBox(height: 8),
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: [
+                for (var i = 0; i < _options.length; i++) ...[
+                  if (i > 0) const SizedBox(width: 8),
+                  AppFilterChip(
+                    label: 'Versão ${i + 1}',
+                    selected: i == _selected,
+                    onTap: () {
+                      if (i != _selected || _status == _Status.error) unawaited(_show(i));
+                    },
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
 
   Widget _retry(String title, String message, IconData icon) => Center(
     child: SingleChildScrollView(
@@ -109,7 +182,7 @@ class _HymnScoreViewState extends State<HymnScoreView> {
         children: [
           EmptyState(title: title, message: message, icon: icon),
           OutlinedButton.icon(
-            onPressed: _load,
+            onPressed: () => unawaited(_options.isEmpty ? _load() : _show(_selected)),
             icon: const Icon(Icons.refresh, size: 18),
             label: const Text('Tentar de novo'),
           ),
@@ -120,6 +193,17 @@ class _HymnScoreViewState extends State<HymnScoreView> {
 
   @override
   Widget build(BuildContext context) {
+    final body = _body();
+    if (_options.length < 2) return body;
+    return Column(
+      children: [
+        _versions(),
+        Expanded(child: body),
+      ],
+    );
+  }
+
+  Widget _body() {
     switch (_status) {
       case _Status.checking:
         return const HymnScoreSkeleton(message: 'A verificar a ligação…');

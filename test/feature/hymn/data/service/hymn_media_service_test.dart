@@ -53,4 +53,34 @@ void main() {
       expect(n.hasMedia, isFalse);
     });
   });
+
+  group('HymnMediaService.combine', () {
+    const base = 'https://abc.supabase.co';
+    const main = HymnMedia(musicXmlUrl: 'https://x.org/4.xml');
+
+    test('sem variações fica só a principal', () {
+      expect(HymnMediaService.combine(main, const [], supabaseUrl: base), [main]);
+    });
+
+    test('junta as variações pela ordem dada, sem vazias nem repetidas', () {
+      final options = HymnMediaService.combine(main, [
+        {'file_music_xml': 'p/4b.xml', 'file_mdi': null, 'flie_mp3': ' ', 'file_music_image': null},
+        {'file_music_xml': null, 'file_mdi': null, 'flie_mp3': null, 'file_music_image': ''},
+        {'file_music_xml': 'https://x.org/4.xml'},
+        {'file_mp3': 'p/4.mp3'},
+      ], supabaseUrl: base);
+      expect(options, [
+        main,
+        const HymnMedia(musicXmlUrl: '$base/storage/v1/object/public/p/4b.xml'),
+        const HymnMedia(mp3Url: '$base/storage/v1/object/public/p/4.mp3'),
+      ]);
+    });
+
+    test('principal vazia não entra', () {
+      final options = HymnMediaService.combine(HymnMedia.empty, [
+        {'file_music_image': 'https://x.org/4.png'},
+      ]);
+      expect(options, [const HymnMedia(imageUrl: 'https://x.org/4.png')]);
+    });
+  });
 }

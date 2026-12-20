@@ -151,7 +151,7 @@ class _HomeActivityState extends State<HomeActivity> {
               (ActivityFilter.mostRead, 'Mais lidos'),
               (ActivityFilter.favourites, 'Favoritos'),
             ])
-              _FilterChip(
+              AppFilterChip(
                 label: label,
                 selected: _filter == f,
                 onTap: () => setState(() {
@@ -186,37 +186,6 @@ class _HomeActivityState extends State<HomeActivity> {
           },
         ),
       ],
-    );
-  }
-}
-
-class _FilterChip extends StatelessWidget {
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-
-  const _FilterChip({required this.label, required this.selected, required this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: selected ? AppColors.primarySoft : AppColors.background,
-      shape: StadiumBorder(side: BorderSide(color: selected ? AppColors.primarySoft : AppColors.border)),
-      child: InkWell(
-        customBorder: const StadiumBorder(),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
-          child: Text(
-            label,
-            style: TextStyle(
-              fontSize: 13,
-              fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
-              color: selected ? AppColors.primary : AppColors.inkMuted,
-            ),
-          ),
-        ),
-      ),
     );
   }
 }
