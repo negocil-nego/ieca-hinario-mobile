@@ -72,6 +72,12 @@ class _TitledReaderSheetState<T, C> extends State<TitledReaderSheet<T, C>> with 
     return ReaderSheet(
       title: _adapter.nameOf(_current),
       subtitle: '${_adapter.positionOf(_current)} · ${_adapter.sectionNameOf(_current)}',
+      report: ReportTarget(
+        kind: _adapter.kind,
+        itemId: _adapter.idOf(_current),
+        title: _adapter.nameOf(_current),
+        section: _adapter.sectionNameOf(_current),
+      ),
       isFavorite: _isFavorite,
       onFavorite: _toggleFavorite,
       onShare: () async {

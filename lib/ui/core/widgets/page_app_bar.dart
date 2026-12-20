@@ -46,8 +46,22 @@ class PageAppBar extends StatelessWidget implements PreferredSizeWidget {
         const SectionSelector(),
         const SizedBox(width: 8),
         Builder(
-          builder: (context) =>
-              RoundIconButton(icon: AppIcon.menu, tooltip: 'Menu', onPressed: () => Scaffold.of(context).openDrawer()),
+          builder: (context) => ValueListenableBuilder<int>(
+            // Ponto rosa quando há respostas por ler aos reportes de erro.
+            valueListenable: ErrorReportService.unread,
+            builder: (context, unread, child) => Badge(
+              isLabelVisible: unread > 0,
+              smallSize: 8,
+              backgroundColor: AppColors.primary,
+              offset: const Offset(-2, 2),
+              child: child,
+            ),
+            child: RoundIconButton(
+              icon: AppIcon.menu,
+              tooltip: 'Menu',
+              onPressed: () => Scaffold.of(context).openDrawer(),
+            ),
+          ),
         ),
         const SizedBox(width: 16),
       ],

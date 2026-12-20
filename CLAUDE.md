@@ -91,6 +91,10 @@ Segue-as em qualquer alteração. Responde e escreve sempre em português.
   - `flie_mp3`: o MP3. O nome tem o erro "flie" porque é o que está no Supabase. A app aceita também `file_mp3`.
   - `file_music_image`: a imagem da partitura, usada só quando não há MusicXML.
 - Cada coluna pode ter um URL completo ou um caminho `bucket/pasta/ficheiro` no Storage público do Supabase.
+- A tabela `tb_hymns_number_sheet_music` (só no Supabase) guarda **outras versões da partitura** de um hino, com as mesmas colunas de ficheiros, ligadas por `hymns_number_id` e ordenadas por `order` e depois `id`.
+  - A versão 1 é a de `tb_hymns_number`; as seguintes vêm desta tabela. Versões vazias ou repetidas ficam de fora (`HymnMediaService.findAllFor`).
+  - Com mais de uma versão, o separador Partitura mostra em cima a secção "N versões da partitura", com pílulas "Versão 1", "Versão 2"… (`AppFilterChip`). Escolher outra carrega essa versão.
+  - Se a tabela falhar, fica só a versão principal.
 - O leitor do hino tem dois separadores, **Letra** e **Partitura** (`ReaderTabs`). A partitura só carrega quando o separador é aberto.
 - Enquanto o texto carrega, a Letra e os leitores de litanias, salmos e invocações mostram o `ReaderTextSkeleton`: estrofes em cinzento e um bloco de refrão rosa suave, com brilho. Os esqueletos partilham `SkeletonShimmer` e `SkeletonBone`, de `lib/ui/core/widgets/skeleton.dart`, e as cores `AppColors.skeleton` e `AppColors.skeletonShine`.
 - **Nunca uses um círculo de carregamento** (`CircularProgressIndicator`) para conteúdo: cada ecrã tem um esqueleto com a forma do que vai aparecer.
@@ -108,7 +112,7 @@ Segue-as em qualquer alteração. Responde e escreve sempre em português.
   2. Vai **sempre** buscar os ficheiros ao Supabase pelo id do hino, mesmo com `DATA_SOURCE=sqlite`. A linha local só serve de reserva se o Supabase falhar. Por isso a app tem de correr com `--dart-define-from-file=.env`; sem isso mostra "Supabase não configurado".
   3. Mostra a partitura com o aspeto de um leitor de música:
      - **Em cima**, a partitura, por esta ordem: o MusicXML desenhado com o OpenSheetMusicDisplay; se não houver MusicXML, a imagem (`file_music_image`); se não houver nenhum dos dois, uma capa rosa suave com o número do hino.
-     - **Em baixo**, um leitor fixo, com a capa pequena, o título, fontes à escolha (Gravação MP3, Melodia MIDI e a própria Partitura tocada a piano, com o cursor a seguir as notas), a barra de progresso, recuar e avançar 10 s, e play.
+     - **Em baixo**, um leitor fixo, com a capa pequena, o título, fontes à escolha (Melodia MIDI, Gravação MP3 e a própria Partitura tocada a piano, com o cursor a seguir as notas; a **Melodia MIDI vem seleccionada primeiro** quando existe, por pedido do dono), a barra de progresso, recuar e avançar 10 s, e play.
 - A página está em `hymn_score_html.dart` e corre numa WebView (`webview_flutter`). As bibliotecas vêm de CDN: o OpenSheetMusicDisplay, o Tone.js com o html-midi-player e as amostras de piano Salamander.
 - Só toca um áudio de cada vez.
 
@@ -156,3 +160,12 @@ Segue-as em qualquer alteração. Responde e escreve sempre em português.
 
 - **Nunca faças commit do `.env`**, que tem a URL e a chave do Supabase. Já está no `.gitignore`. Usa o `.env.example` como modelo.
 - Commit e push só quando o dono pedir. Normalmente é ele quem faz o push.
+
+## Reportes de erro
+
+- O botão "Reportar erro" do leitor (`ReportErrorSheet`) envia o reporte para `tb_error_report` no Supabase, com o item (`ReportTarget`: tipo, id, título e língua), as opções marcadas, o texto de "Outro" e a versão da app. O SQL está em `supabase/error_reports.sql`.
+- Não há contas: cada telemóvel tem um UUID aleatório em `tb_user_pref` (`report_device_id`).
+- RLS: a app só insere. As respostas lêem-se pela função `my_error_reports(device_id)` e marcam-se como lidas com `mark_error_reports_read`.
+- O painel do hinário web (`/admin/reclamacoes`) responde com mensagens predefinidas ou texto livre e muda o estado (Novo, Em análise, Resolvido, Sem alteração).
+- Na app, as respostas aparecem em "Os meus reportes" (menu lateral e link no painel de reporte). Com respostas por ler, o botão do menu tem um ponto rosa.
+- `ErrorReportService` (`lib/feature/report/`) faz o envio e a leitura; precisa de `--dart-define-from-file=.env`.

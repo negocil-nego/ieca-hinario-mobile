@@ -18,6 +18,7 @@ class _AppDrawerState extends State<AppDrawer> {
   void initState() {
     super.initState();
     unawaited(_loadVersion());
+    unawaited(ErrorReportService().refreshUnread());
   }
 
   Future<void> _loadVersion() async {
@@ -71,6 +72,34 @@ class _AppDrawerState extends State<AppDrawer> {
                   },
                 ),
                 const _SectionHeader(title: 'Aplicativo'),
+                ValueListenableBuilder<int>(
+                  valueListenable: ErrorReportService.unread,
+                  builder: (context, unread, _) => ListTile(
+                    leading: const Icon(AppIcon.report),
+                    title: const Text('Os meus reportes'),
+                    trailing: unread > 0
+                        ? Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                            decoration: BoxDecoration(
+                              color: AppColors.primarySoft,
+                              borderRadius: BorderRadius.circular(20),
+                            ),
+                            child: Text(
+                              unread == 1 ? '1 resposta' : '$unread respostas',
+                              style: const TextStyle(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w600,
+                                color: AppColors.primary,
+                              ),
+                            ),
+                          )
+                        : null,
+                    onTap: () {
+                      Navigator.of(context).pop();
+                      unawaited(openMyReports(context));
+                    },
+                  ),
+                ),
                 ListTile(
                   leading: const Icon(AppIcon.privacy),
                   title: const Text('Política de privacidade'),

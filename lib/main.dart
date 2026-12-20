@@ -30,6 +30,14 @@ Future<void> main() async {
       child: const IecaHinarioApp(),
     ),
   );
+
+  // Respostas aos reportes de erro: só acende um ponto no menu, por isso fica para depois do arranque.
+  unawaited(
+    Future<void>.delayed(
+      const Duration(seconds: 3),
+      () => ErrorReportService().refreshUnread(),
+    ).catchError((Object _) {}),
+  );
 }
 
 class IecaHinarioApp extends StatelessWidget {

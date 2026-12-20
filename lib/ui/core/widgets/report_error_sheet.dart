@@ -1,8 +1,15 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile/_import.dart';
 
+/// Painel "Reportar erro": envia o reporte para o Supabase, onde o painel do
+/// hinário web o lê e responde. A resposta aparece em "Os meus reportes".
 class ReportErrorSheet extends StatefulWidget {
-  const ReportErrorSheet({super.key});
+  /// O item aberto no leitor. Sem ele (ou sem Supabase) não há para onde enviar.
+  final ReportTarget? target;
+
+  const ReportErrorSheet({super.key, this.target});
 
   @override
   State<ReportErrorSheet> createState() => _ReportErrorSheetState();
@@ -19,6 +26,38 @@ class _ReportErrorSheetState extends State<ReportErrorSheet> {
 
   final _selected = <String>{};
   final _otherController = TextEditingController();
+  final _service = ErrorReportService();
+  bool _sending = false;
+
+  Future<void> _send() async {
+    final otherText = _otherController.text.trim();
+    if (_selected.contains('Outro') && otherText.isEmpty) return;
+    final target = widget.target;
+    final messenger = ScaffoldMessenger.of(context);
+    void say(String text) => messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(text), duration: const Duration(seconds: 3)));
+
+    if (target == null || !_service.available) {
+      say('Não foi possível enviar o reporte nesta versão da app.');
+      return;
+    }
+    setState(() => _sending = true);
+    // Mantém a ordem das opções no reporte.
+    final reasons = _options.where(_selected.contains).toList();
+    final result = await _service.send(target, reasons: reasons, message: otherText);
+    if (!mounted) return;
+    result.when(
+      ok: (_) {
+        Navigator.of(context).pop();
+        say('Reporte enviado. Obrigado! A resposta aparece em "Os meus reportes", no menu.');
+      },
+      error: (_) {
+        setState(() => _sending = false);
+        say('Não foi possível enviar. Verifique a internet e tente de novo.');
+      },
+    );
+  }
 
   @override
   void dispose() {
@@ -43,7 +82,23 @@ class _ReportErrorSheetState extends State<ReportErrorSheet> {
             ),
           ),
           const SizedBox(height: 20),
-          const Text('Reportar erro', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+          Row(
+            children: [
+              const Expanded(
+                child: Text('Reportar erro', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+              ),
+              TextButton(
+                style: TextButton.styleFrom(foregroundColor: AppColors.inkMuted),
+                onPressed: () {
+                  Navigator.of(context).pop();
+                  unawaited(openMyReports(context));
+                },
+                child: const Text('Os meus reportes', style: TextStyle(fontSize: 13)),
+              ),
+            ],
+          ),
+          if (widget.target != null)
+            Text(widget.target!.title, style: const TextStyle(fontSize: 13, color: AppColors.inkMuted)),
           const SizedBox(height: 16),
           ..._options.map((option) {
             final isOther = option == 'Outro';
@@ -92,26 +147,8 @@ class _ReportErrorSheetState extends State<ReportErrorSheet> {
                 foregroundColor: Colors.white,
                 padding: const EdgeInsets.symmetric(vertical: 14),
               ),
-              onPressed: _selected.isEmpty
-                  ? null
-                  : () {
-                      final otherText = _otherController.text.trim();
-                      if (_selected.contains('Outro') && otherText.isEmpty) return;
-                      Navigator.of(context).pop();
-                      ScaffoldMessenger.of(context)
-                        ..hideCurrentSnackBar()
-                        ..showSnackBar(
-                          SnackBar(
-                            content: Text(
-                              otherText.isNotEmpty
-                                  ? 'Relatado: ${_selected.where((o) => o != 'Outro').join(', ')} — $otherText'
-                                  : 'Relatado: ${_selected.join(', ')}',
-                            ),
-                            duration: const Duration(seconds: 3),
-                          ),
-                        );
-                    },
-              child: const Text('Enviar reporte'),
+              onPressed: _selected.isEmpty || _sending ? null : _send,
+              child: Text(_sending ? 'A enviar…' : 'Enviar reporte'),
             ),
           ),
         ],

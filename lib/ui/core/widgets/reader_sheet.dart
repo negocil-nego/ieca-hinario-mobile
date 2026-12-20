@@ -54,6 +54,9 @@ class ReaderSheet extends StatefulWidget {
   /// Botão extra no cabeçalho, antes do favorito (por exemplo, o idioma do hino).
   final Widget? headerAction;
 
+  /// O item que o botão "Reportar erro" envia.
+  final ReportTarget? report;
+
   const ReaderSheet({
     super.key,
     required this.title,
@@ -70,6 +73,7 @@ class ReaderSheet extends StatefulWidget {
     required this.onPrevious,
     required this.onNext,
     this.headerAction,
+    this.report,
   });
 
   @override
@@ -202,7 +206,7 @@ class _ReaderSheetState extends State<ReaderSheet> {
                             context: context,
                             isScrollControlled: true,
                             useSafeArea: true,
-                            builder: (_) => const ReportErrorSheet(),
+                            builder: (_) => ReportErrorSheet(target: widget.report),
                           ),
                         ),
                       ],

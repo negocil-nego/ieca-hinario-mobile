@@ -132,6 +132,12 @@ class _HymnReaderSheetState extends State<HymnReaderSheet> with FontSizeAdjustme
       title: 'Hino ${_current.num}',
       subtitle: [_current.hymnsGroup.name, _current.label].where((s) => s.trim().isNotEmpty).join(' · '),
       headerAction: HymnLanguageButton(section: _current.hymnsGroup.section, onPressed: _changeLanguage),
+      report: ReportTarget(
+        kind: ContentKind.hymn,
+        itemId: _current.id,
+        title: 'Hino ${_current.num}${_current.label.trim().isEmpty ? '' : ' - ${_current.label.trim()}'}',
+        section: _current.hymnsGroup.section.name,
+      ),
       isFavorite: _isFavorite,
       onFavorite: _toggleFavorite,
       onShare: () async {

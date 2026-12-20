@@ -1,4 +1,5 @@
 export 'app_drawer.dart';
+export 'app_filter_chip.dart';
 export 'app_shell.dart';
 export 'bullet_item.dart';
 export 'content_item_actions.dart';
